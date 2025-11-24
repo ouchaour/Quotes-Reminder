@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Platform,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "../types";
 
 type Props = {
@@ -14,6 +15,27 @@ type Props = {
 };
 
 export const NavigationBar = ({ currentScreen, onNavigate, colors }: Props) => {
+  const tabs = [
+    {
+      key: "home" as Screen,
+      label: "Home",
+      activeIcon: "home" as const,
+      inactiveIcon: "home-outline" as const,
+    },
+    {
+      key: "reminders" as Screen,
+      label: "Reminders",
+      activeIcon: "alarm" as const,
+      inactiveIcon: "alarm-outline" as const,
+    },
+    {
+      key: "settings" as Screen,
+      label: "Settings",
+      activeIcon: "settings" as const,
+      inactiveIcon: "settings-outline" as const,
+    },
+  ];
+
   return (
     <View
       style={[
@@ -21,64 +43,33 @@ export const NavigationBar = ({ currentScreen, onNavigate, colors }: Props) => {
         { backgroundColor: colors.card, borderTopColor: colors.border },
       ]}
     >
-      <TouchableOpacity
-        style={styles.navButton}
-        onPress={() => onNavigate("home")}
-      >
-        <Text style={styles.navIcon}>
-          {currentScreen === "home" ? "🏠" : "🏡"}
-        </Text>
-        <Text
-          style={[
-            styles.navText,
-            {
-              color: currentScreen === "home" ? colors.accent : colors.subtext,
-            },
-          ]}
-        >
-          Home
-        </Text>
-      </TouchableOpacity>
+      {tabs.map((tab) => {
+        const isActive = currentScreen === tab.key;
 
-      <TouchableOpacity
-        style={styles.navButton}
-        onPress={() => onNavigate("reminders")}
-      >
-        <Text style={styles.navIcon}>
-          {currentScreen === "reminders" ? "⏰" : "⏲️"}
-        </Text>
-        <Text
-          style={[
-            styles.navText,
-            {
-              color:
-                currentScreen === "reminders" ? colors.accent : colors.subtext,
-            },
-          ]}
-        >
-          Reminders
-        </Text>
-      </TouchableOpacity>
+        return (
+          <TouchableOpacity
+            key={tab.key}
+            style={styles.navButton}
+            onPress={() => onNavigate(tab.key)}
+          >
+            <Ionicons
+              name={isActive ? tab.activeIcon : tab.inactiveIcon}
+              size={26}
+              color={isActive ? colors.accent : colors.subtext}
+              style={{ marginBottom: 2 }}
+            />
 
-      <TouchableOpacity
-        style={styles.navButton}
-        onPress={() => onNavigate("settings")}
-      >
-        <Text style={styles.navIcon}>
-          {currentScreen === "settings" ? "⚙️" : "⚙"}
-        </Text>
-        <Text
-          style={[
-            styles.navText,
-            {
-              color:
-                currentScreen === "settings" ? colors.accent : colors.subtext,
-            },
-          ]}
-        >
-          Settings
-        </Text>
-      </TouchableOpacity>
+            <Text
+              style={[
+                styles.navText,
+                { color: isActive ? colors.accent : colors.subtext },
+              ]}
+            >
+              {tab.label}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
     </View>
   );
 };
@@ -86,20 +77,18 @@ export const NavigationBar = ({ currentScreen, onNavigate, colors }: Props) => {
 const styles = StyleSheet.create({
   navbar: {
     flexDirection: "row",
-    paddingVertical: 12,
-    paddingBottom: Platform.OS === "ios" ? 24 : 12,
+    paddingVertical: 10,
+    paddingBottom: Platform.OS === "ios" ? 20 : 12,
     borderTopWidth: 1,
   },
   navButton: {
     flex: 1,
     alignItems: "center",
-  },
-  navIcon: {
-    fontSize: 24,
-    marginBottom: 4,
+    justifyContent: "center",
   },
   navText: {
-    fontSize: 12,
-    fontWeight: "500",
+    fontSize: 11.5,
+    fontWeight: "600",
+    marginTop: 1,
   },
 });
