@@ -1,83 +1,204 @@
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { Quote } from "../types";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+  Alert,
+} from "react-native";
+import { Quote, QuoteCategory } from "../types";
 import { Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
+import { quotes } from "../data/quotes";
+import { CategorySection } from "../components/CategorySection";
+import { QuoteActionsModal } from "../components/QuoteActionsModal";
+import { ReminderBottomSheet } from "../components/ReminderBottomSheet";
 
 type Props = {
   currentQuote: Quote;
   onRefresh: () => void;
+  isFavorite: (quote: Quote) => boolean;
+  onToggleFavorite: (quote: Quote) => void;
+  onNavigateToCategory: (category: QuoteCategory) => void;
+  onAddReminder: (day: string, time: string) => Promise<boolean>;
   colors: any;
 };
 
-export const HomeScreen = ({ currentQuote, onRefresh, colors }: Props) => {
-  return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.text }]}>
-         💭 Daily Wisdom
-        </Text>
-      </View>
+const CATEGORIES: {
+  key: QuoteCategory;
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}[] = [
+  { key: "motivation", label: "Motivation", icon: "flame" },
+  { key: "success", label: "Success", icon: "trophy" },
+  { key: "wisdom", label: "Wisdom", icon: "school" },
+  { key: "inspiration", label: "Inspiration", icon: "sparkles" },
+];
 
-      <View style={styles.quoteContainer}>
-        <TouchableOpacity
-          style={[
-            styles.quoteCard,
-            { backgroundColor: colors.card, borderColor: colors.border },
-          ]}
-          onPress={onRefresh}
-          activeOpacity={0.8}
-        >
-          <Text style={[styles.quoteText, { color: colors.text }]}>
-            "{currentQuote.text}"
+export const HomeScreen = ({
+  currentQuote,
+  onRefresh,
+  isFavorite,
+  onToggleFavorite,
+  onNavigateToCategory,
+  onAddReminder,
+  colors,
+}: Props) => {
+  const [selectedQuote, setSelectedQuote] = useState<Quote | null>(null);
+  const [showActionsModal, setShowActionsModal] = useState(false);
+  const [showReminderSheet, setShowReminderSheet] = useState(false);
+
+  const handleQuotePress = (quote: Quote) => {
+    setSelectedQuote(quote);
+    setShowActionsModal(true);
+  };
+
+  const handleSetReminder = () => {
+    setShowReminderSheet(true);
+  };
+
+  const handleReminderConfirm = async (day: string, time: string) => {
+    setShowReminderSheet(false);
+    const success = await onAddReminder(day, time);
+    if (success) {
+      Alert.alert("Success", `Reminder set for ${day} at ${time}`);
+    }
+  };
+
+  return (
+    <View style={[styles.container, { backgroundColor: colors.bg }]}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <Text style={[styles.title, { color: colors.text }]}>
+            💭 Daily Wisdom
           </Text>
-          <Text style={[styles.quoteAuthor, { color: colors.subtext }]}>
-            — {currentQuote.author}
+          <Text style={[styles.subtitle, { color: colors.subtext }]}>
+            Find inspiration for every moment
           </Text>
-          <View
-            style={[styles.refreshButton, { backgroundColor: colors.accent }]}
+        </View>
+
+        <View style={styles.dailySection}>
+          <TouchableOpacity
+            style={[
+              styles.dailyCard,
+              { backgroundColor: colors.card, borderColor: colors.border },
+            ]}
+            onPress={onRefresh}
+            activeOpacity={0.8}
           >
-            <Ionicons name="refresh" size={18} color="#fff" />
-            <Text style={styles.refreshText}>New quote</Text>
-          </View>
-        </TouchableOpacity>
-      </View>
+            <Text style={[styles.dailyText, { color: colors.text }]}>
+              "{currentQuote.text}"
+            </Text>
+            <Text style={[styles.dailyAuthor, { color: colors.subtext }]}>
+              — {currentQuote.author}
+            </Text>
+            <View
+              style={[styles.refreshButton, { backgroundColor: colors.accent }]}
+            >
+              <Ionicons name="refresh" size={18} color="#fff" />
+              <Text style={styles.refreshText}>New quote</Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+
+        {CATEGORIES.map((category) => (
+          <CategorySection
+            key={category.key}
+            category={category.key}
+            title={category.label}
+            icon={
+              <Ionicons
+                name={category.icon}
+                size={22}
+                color={colors.yellow}
+                style={{ marginRight: 6 }}
+              />
+            }
+            quotes={quotes[category.key]}
+            onSeeAll={() => onNavigateToCategory(category.key)}
+            isFavorite={isFavorite}
+            onQuotePress={handleQuotePress}
+            colors={colors}
+          />
+        ))}
+
+        <View style={styles.bottomPadding} />
+      </ScrollView>
+
+      <QuoteActionsModal
+        visible={showActionsModal}
+        quote={selectedQuote}
+        isFavorite={selectedQuote ? isFavorite(selectedQuote) : false}
+        onClose={() => setShowActionsModal(false)}
+        onToggleFavorite={() =>
+          selectedQuote && onToggleFavorite(selectedQuote)
+        }
+        onSetReminder={handleSetReminder}
+        colors={colors}
+      />
+
+      <ReminderBottomSheet
+        visible={showReminderSheet}
+        onClose={() => setShowReminderSheet(false)}
+        onConfirm={handleReminderConfirm}
+        colors={colors}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1, paddingTop: 60 },
-  header: { alignItems: "center", marginBottom: 24 },
-  title: { fontSize: 30, fontWeight: "700" },
-  quoteContainer: {
-    flex: 1,
-    justifyContent: "center",
+  header: {
     paddingHorizontal: 24,
+    marginBottom: 24,
   },
-  quoteCard: {
-    padding: 30,
+  title: {
+    fontSize: 34,
+    fontWeight: "800",
+    marginBottom: 4,
+  },
+  subtitle: {
+    alignSelf: "center",
+    fontSize: 16,
+    opacity: 0.9,
+  },
+  dailySection: {
+    paddingHorizontal: 24,
+    marginBottom: 32,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    marginBottom: 12,
+  },
+  dailyCard: {
+    padding: 24,
     borderRadius: 20,
     borderWidth: 1,
-    alignItems: "center",
-    gap: 16,
+    gap: 12,
   },
-  quoteText: {
-    fontSize: 22,
-    lineHeight: 32,
+  dailyText: {
+    fontSize: 18,
+    lineHeight: 28,
     textAlign: "center",
-    marginBottom: 10,
   },
-  quoteAuthor: {
-    fontSize: 16,
+  dailyAuthor: {
+    fontSize: 14,
     fontStyle: "italic",
-    marginBottom: 10,
+    textAlign: "center",
   },
   refreshButton: {
     flexDirection: "row",
     gap: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 24,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
     borderRadius: 20,
     alignItems: "center",
+    alignSelf: "center",
   },
   refreshText: { color: "#fff", fontWeight: "600", fontSize: 15 },
+  bottomPadding: {
+    height: 40,
+  },
 });

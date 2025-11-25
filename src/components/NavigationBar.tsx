@@ -23,6 +23,12 @@ export const NavigationBar = ({ currentScreen, onNavigate, colors }: Props) => {
       inactiveIcon: "home-outline" as const,
     },
     {
+      key: "favorites" as Screen,
+      label: "Favorites",
+      activeIcon: "heart" as const,
+      inactiveIcon: "heart-outline" as const,
+    },
+    {
       key: "reminders" as Screen,
       label: "Reminders",
       activeIcon: "alarm" as const,
