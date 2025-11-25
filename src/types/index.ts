@@ -1,5 +1,5 @@
 export type Theme = "dark" | "light";
-export type Screen = "home" | "reminders" | "settings";
+export type Screen = "home" | "favorites" | "reminders" | "settings";
 export type QuoteCategory =
   | "all"
   | "motivation"
