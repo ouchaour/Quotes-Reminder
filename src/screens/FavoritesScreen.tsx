@@ -4,6 +4,7 @@ import { Quote } from "../types";
 import { QuoteCard } from "../components/QuoteCard";
 import { QuoteActionsModal } from "../components/QuoteActionsModal";
 import { ReminderBottomSheet } from "../components/ReminderBottomSheet";
+import { Ionicons } from "@expo/vector-icons";
 
 type Props = {
   favorites: Quote[];
@@ -57,7 +58,12 @@ export const FavoritesScreen = ({
         <View style={styles.quotesContainer}>
           {favorites.length === 0 ? (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyIcon}>💔</Text>
+              <Ionicons
+                name="heart-dislike-outline"
+                size={80}
+                color={colors.subtext}
+                style={{ marginBottom: 16 }}
+              />
               <Text style={[styles.emptyTitle, { color: colors.text }]}>
                 No favorites yet
               </Text>
@@ -113,14 +119,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     marginBottom: 24,
     alignItems: "center",
+    gap: 6,
   },
   title: {
-    fontSize: 32,
-    fontWeight: "bold",
-    marginBottom: 8,
+    fontSize: 30,
+    fontWeight: "700",
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: 15,
   },
   quotesContainer: {
     paddingHorizontal: 24,
@@ -130,23 +136,20 @@ const styles = StyleSheet.create({
   },
   emptyState: {
     alignItems: "center",
-    paddingVertical: 60,
-  },
-  emptyIcon: {
-    fontSize: 64,
-    marginBottom: 16,
+    paddingVertical: 80,
+    paddingHorizontal: 40,
   },
   emptyTitle: {
     fontSize: 20,
     fontWeight: "600",
-    marginBottom: 8,
+    marginBottom: 6,
   },
   emptyText: {
     fontSize: 14,
     textAlign: "center",
-    paddingHorizontal: 40,
+    lineHeight: 20,
   },
   bottomPadding: {
-    height: 40,
+    height: 50,
   },
 });
