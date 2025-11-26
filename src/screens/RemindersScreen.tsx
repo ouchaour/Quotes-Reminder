@@ -10,6 +10,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { Reminder, DAYS } from "../types";
 import { TimePickerModal } from "../components/TimePickerModal";
+import { EditReminderModal } from "../components/EditReminderModal";
 
 type Props = {
   reminders: Reminder[];
@@ -38,17 +39,11 @@ export const RemindersScreen = ({
 
   const handleEditReminder = (reminder: Reminder) => {
     setEditingReminder(reminder);
-    setSelectedDay(reminder.day);
-    setSelectedTime(reminder.time);
   };
 
-  const handleUpdateReminder = async () => {
+  const handleUpdateReminder = async (day: string, time: string) => {
     if (!editingReminder) return;
-    const success = await onUpdate(
-      editingReminder.id,
-      selectedDay,
-      selectedTime
-    );
+    const success = await onUpdate(editingReminder.id, day, time);
     if (success) {
       Alert.alert("Success", "Reminder updated successfully!");
       setEditingReminder(null);
@@ -57,8 +52,6 @@ export const RemindersScreen = ({
 
   const handleCancelEdit = () => {
     setEditingReminder(null);
-    setSelectedDay("Monday");
-    setSelectedTime("08:00");
   };
 
   return (
@@ -67,11 +60,9 @@ export const RemindersScreen = ({
       contentContainerStyle={{ paddingBottom: 60 }}
     >
       <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.text }]}>
-          {editingReminder ? "Edit Reminder" : "Reminders"}
-        </Text>
+        <Text style={[styles.title, { color: colors.text }]}>Reminders</Text>
         <Ionicons
-          name={editingReminder ? "create-outline" : "notifications-outline"}
+          name="notifications-outline"
           size={30}
           color={colors.accent}
         />
@@ -84,7 +75,7 @@ export const RemindersScreen = ({
         ]}
       >
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
-          {editingReminder ? "Update Reminder" : "Add New Reminder"}
+          Add New Reminder
         </Text>
 
         <ScrollView
@@ -142,36 +133,13 @@ export const RemindersScreen = ({
           </TouchableOpacity>
         </View>
 
-        {editingReminder ? (
-          <View style={styles.editButtons}>
-            <TouchableOpacity
-              style={[
-                styles.button,
-                styles.cancelButton,
-                { backgroundColor: colors.bg, borderColor: colors.border },
-              ]}
-              onPress={handleCancelEdit}
-            >
-              <Text style={[styles.buttonText, { color: colors.subtext }]}>
-                Cancel
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.button, { backgroundColor: colors.accent }]}
-              onPress={handleUpdateReminder}
-            >
-              <Text style={[styles.buttonText, { color: "#fff" }]}>Update</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <TouchableOpacity
-            style={[styles.addButton, { backgroundColor: colors.accent }]}
-            onPress={handleAddReminder}
-          >
-            <Ionicons name="add-circle-outline" size={22} color="#fff" />
-            <Text style={styles.addButtonText}>Add Reminder</Text>
-          </TouchableOpacity>
-        )}
+        <TouchableOpacity
+          style={[styles.addButton, { backgroundColor: colors.accent }]}
+          onPress={handleAddReminder}
+        >
+          <Ionicons name="add-circle-outline" size={22} color="#fff" />
+          <Text style={styles.addButtonText}>Add Reminder</Text>
+        </TouchableOpacity>
       </View>
 
       <View style={styles.sectionList}>
@@ -222,6 +190,14 @@ export const RemindersScreen = ({
         initialTime={selectedTime}
         colors={colors}
       />
+
+      <EditReminderModal
+        visible={!!editingReminder}
+        reminder={editingReminder}
+        onClose={handleCancelEdit}
+        onUpdate={handleUpdateReminder}
+        colors={colors}
+      />
     </ScrollView>
   );
 };
@@ -257,7 +233,6 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
 
-  /* Days */
   dayPicker: { marginBottom: 22 },
   dayButton: {
     paddingVertical: 10,
@@ -268,7 +243,6 @@ const styles = StyleSheet.create({
   },
   dayText: { fontWeight: "600" },
 
-  /* Time */
   timeRow: { marginBottom: 24 },
   timeLabel: { fontSize: 14, marginBottom: 8 },
   timeDisplay: {
@@ -284,7 +258,6 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
 
-  /* Buttons */
   addButton: {
     marginTop: 4,
     paddingVertical: 14,
@@ -296,17 +269,6 @@ const styles = StyleSheet.create({
   },
   addButtonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
 
-  editButtons: { flexDirection: "row", gap: 12 },
-  button: {
-    flex: 1,
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: "center",
-  },
-  cancelButton: { borderWidth: 1 },
-  buttonText: { fontSize: 16, fontWeight: "600" },
-
-  /* Cards */
   reminderCard: {
     flexDirection: "row",
     justifyContent: "space-between",
