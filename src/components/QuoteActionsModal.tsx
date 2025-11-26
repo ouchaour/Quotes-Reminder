@@ -1,5 +1,13 @@
-import { Modal, View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import {
+  Modal,
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Pressable,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import * as Clipboard from "expo-clipboard";
 import { Quote } from "../types";
 
 type Props = {
@@ -23,6 +31,11 @@ export const QuoteActionsModal = ({
 }: Props) => {
   if (!quote) return null;
 
+  const handleCopy = async () => {
+    await Clipboard.setStringAsync(`"${quote.text}" — ${quote.author}`);
+    onClose();
+  };
+
   return (
     <Modal
       visible={visible}
@@ -30,75 +43,86 @@ export const QuoteActionsModal = ({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <TouchableOpacity
-        style={styles.overlay}
-        activeOpacity={1}
-        onPress={onClose}
+      <Pressable style={styles.overlay} onPress={onClose}>
+        <></>
+      </Pressable>
+
+      <View
+        style={[
+          styles.sheet,
+          {
+            backgroundColor: colors.card,
+            shadowColor: colors.text,
+          },
+        ]}
       >
-        <View style={[styles.modal, { backgroundColor: colors.card }]}>
-          <View style={styles.quotePreview}>
-            <Text
-              style={[styles.previewText, { color: colors.text }]}
-              numberOfLines={2}
-            >
-              "{quote.text}"
-            </Text>
-          </View>
+        <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+          <Ionicons name="close" size={26} color={colors.subtext} />
+        </TouchableOpacity>
 
-          <View style={styles.actions}>
-            <TouchableOpacity
-              style={[
-                styles.actionButton,
-                { borderBottomColor: colors.border },
-              ]}
-              onPress={() => {
-                onToggleFavorite();
-                onClose();
-              }}
-            >
-              <Ionicons
-                name={isFavorite ? "heart" : "heart-outline"}
-                size={24}
-                color={isFavorite ? colors.favorite : colors.accent}
-              />
-              <Text style={[styles.actionText, { color: colors.text }]}>
-                {isFavorite ? "Remove from Favorites" : "Add to Favorites"}
-              </Text>
-            </TouchableOpacity>
+        <View style={styles.previewContainer}>
+          <Text
+           style={[styles.previewText, { color: colors.text }]}>
+            "{quote.text}"
+          </Text>
 
-            <TouchableOpacity
-              style={[
-                styles.actionButton,
-                { borderBottomColor: colors.border },
-              ]}
-              onPress={() => {
-                onSetReminder();
-                onClose();
-              }}
-            >
-              <Ionicons
-                name="notifications-outline"
-                size={24}
-                color={colors.accent}
-              />
-              <Text style={[styles.actionText, { color: colors.text }]}>
-                Set Reminder
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.actionButton} onPress={onClose}>
-              <Ionicons
-                name="close-circle-outline"
-                size={24}
-                color={colors.subtext}
-              />
-              <Text style={[styles.actionText, { color: colors.subtext }]}>
-                Cancel
-              </Text>
-            </TouchableOpacity>
-          </View>
+          <Text
+            style={[styles.previewAuthor, { color: colors.subtext }]}
+          >
+            — {quote.author}
+          </Text>
         </View>
-      </TouchableOpacity>
+
+        <View style={styles.actions}>
+          <TouchableOpacity
+            style={[styles.action, { borderColor: colors.border }]}
+            onPress={() => {
+              onToggleFavorite();
+              onClose();
+            }}
+          >
+            <Ionicons
+              name={isFavorite ? "heart" : "heart-outline"}
+              size={24}
+              color={isFavorite ? colors.favorite : colors.accent}
+            />
+            <Text style={[styles.actionText, { color: colors.text }]}>
+              {isFavorite ? "Remove from Favorites" : "Add to Favorites"}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.action, { borderColor: colors.border }]}
+            onPress={() => {
+              onSetReminder();
+              onClose();
+            }}
+          >
+            <Ionicons
+              name="notifications-outline"
+              size={24}
+              color={colors.accent}
+            />
+            <Text style={[styles.actionText, { color: colors.text }]}>
+              Set Reminder
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.action, { borderColor: colors.border }]}
+            onPress={handleCopy}
+          >
+            <Ionicons
+              name="copy-outline"
+              size={24}
+              color={colors.accent}
+            />
+            <Text style={[styles.actionText, { color: colors.text }]}>
+              Copy Quote
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
     </Modal>
   );
 };
@@ -106,38 +130,63 @@ export const QuoteActionsModal = ({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.6)",
-    justifyContent: "flex-end",
+    backgroundColor: "rgba(0,0,0,0.55)",
   },
-  modal: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingTop: 24,
-    paddingBottom: 40,
+
+  sheet: {
+    position: "absolute",
+    bottom: 0,
+    width: "100%",
+    paddingTop: 32,
+    paddingBottom: 32,
+    paddingHorizontal: 18,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    shadowOffset: { width: 0, height: -3 },
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
+    elevation: 14,
   },
-  quotePreview: {
-    paddingHorizontal: 24,
-    paddingBottom: 20,
+
+  closeButton: {
+    position: "absolute",
+    top: 14,
+    right: 14,
+    padding: 6,
   },
+
+  previewContainer: {
+    alignItems: "center",
+    marginBottom: 24,
+    paddingHorizontal: 18,
+  },
+
   previewText: {
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 17,
     textAlign: "center",
+    lineHeight: 26,
     fontStyle: "italic",
+    marginBottom: 6,
   },
+
+  previewAuthor: {
+    fontSize: 14,
+    opacity: 0.9,
+  },
+
   actions: {
-    paddingHorizontal: 16,
+    marginTop: 8,
   },
-  actionButton: {
+
+  action: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 16,
     paddingVertical: 16,
-    paddingHorizontal: 16,
     borderBottomWidth: 1,
+    gap: 18,
   },
+
   actionText: {
-    fontSize: 16,
-    fontWeight: "500",
+    fontSize: 17,
   },
 });
