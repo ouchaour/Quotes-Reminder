@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
+import Toast from "react-native-root-toast";
 import { Quote } from "../types";
 
 type Props = {
@@ -33,6 +34,17 @@ export const QuoteActionsModal = ({
 
   const handleCopy = async () => {
     await Clipboard.setStringAsync(`"${quote.text}" — ${quote.author}`);
+
+    Toast.show("Copied to clipboard!", {
+    duration: Toast.durations.SHORT,
+    position: Toast.positions.BOTTOM,
+    shadow: true,
+    animation: true,
+    backgroundColor: colors.subtext,
+    textColor: colors.text,
+    opacity: 0.9,
+    containerStyle: { borderRadius: 12, paddingHorizontal: 18, paddingVertical: 10 },
+  });
     onClose();
   };
 
@@ -57,7 +69,7 @@ export const QuoteActionsModal = ({
         ]}
       >
         <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-          <Ionicons name="close" size={26} color={colors.subtext} />
+          <Ionicons name="close" size={26} color={colors.close} />
         </TouchableOpacity>
 
         <View style={styles.previewContainer}>
@@ -152,13 +164,13 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 14,
     right: 14,
-    padding: 6,
+    padding: 2,
   },
 
   previewContainer: {
     alignItems: "center",
     marginBottom: 24,
-    paddingHorizontal: 18,
+    paddingHorizontal: 24,
   },
 
   previewText: {
