@@ -9,13 +9,13 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Quote, QuoteCategory } from "../types";
-import { quotes } from "../data/quotes";
 import { QuoteCard } from "../components/QuoteCard";
 import { QuoteActionsModal } from "../components/QuoteActionsModal";
 import { ReminderBottomSheet } from "../components/ReminderBottomSheet";
 
 type Props = {
   category: QuoteCategory;
+  quotes: Quote[];
   onBack: () => void;
   isFavorite: (quote: Quote) => boolean;
   onToggleFavorite: (quote: Quote) => void;
@@ -25,37 +25,38 @@ type Props = {
 
 const CATEGORY_INFO: Record<
   QuoteCategory,
-  { label: string; icon: string; description: string }
+  { label: string; icon: keyof typeof Ionicons.glyphMap; description: string }
 > = {
   all: {
     label: "All Quotes",
-    icon: "⭐",
+    icon: "star",
     description: "Browse all available quotes",
   },
   motivation: {
     label: "Motivation",
-    icon: "💪",
+    icon: "flame",
     description: "Push yourself to achieve greatness",
   },
   success: {
     label: "Success",
-    icon: "🏆",
+    icon: "trophy",
     description: "Learn from those who made it",
   },
   wisdom: {
     label: "Wisdom",
-    icon: "🧠",
+    icon: "school",
     description: "Timeless insights and life lessons",
   },
   inspiration: {
     label: "Inspiration",
-    icon: "✨",
+    icon: "sparkles",
     description: "Spark your creativity and dreams",
   },
 };
 
 export const CategoryDetailScreen = ({
   category,
+  quotes,
   onBack,
   isFavorite,
   onToggleFavorite,
@@ -66,16 +67,11 @@ export const CategoryDetailScreen = ({
   const [showActionsModal, setShowActionsModal] = useState(false);
   const [showReminderSheet, setShowReminderSheet] = useState(false);
 
-  const categoryQuotes = quotes[category];
   const categoryInfo = CATEGORY_INFO[category];
 
   const handleQuotePress = (quote: Quote) => {
     setSelectedQuote(quote);
     setShowActionsModal(true);
-  };
-
-  const handleSetReminder = () => {
-    setShowReminderSheet(true);
   };
 
   const handleReminderConfirm = async (day: string, time: string) => {
@@ -93,13 +89,20 @@ export const CategoryDetailScreen = ({
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.headerContent}>
-          <Text style={styles.headerIcon}>{categoryInfo.icon}</Text>
+          <Text style={styles.headerIcon}>
+            <Ionicons
+              name={categoryInfo.icon}
+              size={35}
+              color={colors.yellow}
+              style={{ marginRight: 6 }}
+            />
+          </Text>
           <View>
             <Text style={[styles.headerTitle, { color: colors.text }]}>
               {categoryInfo.label}
             </Text>
             <Text style={[styles.headerSubtitle, { color: colors.subtext }]}>
-              {categoryQuotes.length} quotes
+              {quotes.length} quotes
             </Text>
           </View>
         </View>
@@ -111,7 +114,7 @@ export const CategoryDetailScreen = ({
         </Text>
 
         <View style={styles.quotesList}>
-          {categoryQuotes.map((quote, index) => (
+          {quotes.map((quote, index) => (
             <View key={`${category}-${index}`} style={styles.quoteWrapper}>
               <QuoteCard
                 quote={quote}
@@ -134,7 +137,7 @@ export const CategoryDetailScreen = ({
         onToggleFavorite={() =>
           selectedQuote && onToggleFavorite(selectedQuote)
         }
-        onSetReminder={handleSetReminder}
+        onSetReminder={() => setShowReminderSheet(true)}
         colors={colors}
       />
 

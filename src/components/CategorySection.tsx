@@ -4,6 +4,7 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
+  ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Quote, QuoteCategory } from "../types";
@@ -18,6 +19,7 @@ type Props = {
   isFavorite: (quote: Quote) => boolean;
   onQuotePress: (quote: Quote) => void;
   colors: any;
+  loading?: boolean;
 };
 
 export const CategorySection = ({
@@ -29,6 +31,7 @@ export const CategorySection = ({
   isFavorite,
   onQuotePress,
   colors,
+  loading = false,
 }: Props) => {
   return (
     <View style={styles.section}>
@@ -45,23 +48,33 @@ export const CategorySection = ({
         </TouchableOpacity>
       </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-      >
-        {quotes.slice(0, 5).map((quote, index) => (
-          <View key={`${category}-${index}`} style={styles.cardWrapper}>
-            <QuoteCard
-              quote={quote}
-              isFavorite={isFavorite(quote)}
-              onPress={() => onQuotePress(quote)}
-              colors={colors}
-              compact
-            />
-          </View>
-        ))}
-      </ScrollView>
+      {loading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={colors.accent} />
+        </View>
+      ) : quotes.length === 0 ? (
+        <Text style={[styles.emptyText, { color: colors.subtext }]}>
+          No quotes available
+        </Text>
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+        >
+          {quotes.slice(0, 5).map((quote, index) => (
+            <View key={`${category}-${index}`} style={styles.cardWrapper}>
+              <QuoteCard
+                quote={quote}
+                isFavorite={isFavorite(quote)}
+                onPress={() => onQuotePress(quote)}
+                colors={colors}
+                compact
+              />
+            </View>
+          ))}
+        </ScrollView>
+      )}
     </View>
   );
 };
@@ -105,5 +118,15 @@ const styles = StyleSheet.create({
   cardWrapper: {
     width: 280,
     marginRight: 12,
+  },
+  loadingContainer: {
+    height: 160,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  emptyText: {
+    textAlign: "center",
+    fontSize: 14,
+    paddingVertical: 32,
   },
 });

@@ -11,6 +11,7 @@ export const getColors = (theme: Theme) => {
         subtext: "#8b8b9a",
         accent: "#6366f1",
         yellow: "#FFD85E",
+        close: "#ff0909ff",
       }
     : {
         bg: "#f5f5f5",
@@ -21,5 +22,6 @@ export const getColors = (theme: Theme) => {
         subtext: "#666",
         accent: "#6366f1",
         yellow: "#F4C430",
+        close: "#ff0909ff",
       };
 };

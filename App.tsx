@@ -13,6 +13,7 @@ import { FavoritesScreen } from "./src/screens/FavoritesScreen";
 import { RemindersScreen } from "./src/screens/RemindersScreen";
 import { SettingsScreen } from "./src/screens/SettingsScreen";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { RootSiblingParent } from "react-native-root-siblings";
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<Screen>("home");
@@ -20,27 +21,27 @@ export default function App() {
     useState<QuoteCategory | null>(null);
 
   const { theme, setTheme, colors } = useTheme();
-  const { selectedCategory, setCategory, currentQuote, refreshQuote } =
-    useQuotes();
+  const {
+    selectedCategory,
+    setCategory,
+    currentQuote,
+    refreshQuote,
+    getQuotesByCategory,
+    loading,
+    refreshCategories,
+  } = useQuotes();
   const { reminders, addReminder, updateReminder, deleteReminder } =
     useReminders(selectedCategory);
-    
+
   const { favorites, toggleFavorite, isFavorite } = useFavorites();
-
-  const handleNavigateToCategory = (category: QuoteCategory) => {
-    setCategoryDetailScreen(category);
-  };
-
-  const handleBackFromCategory = () => {
-    setCategoryDetailScreen(null);
-  };
 
   const renderScreen = () => {
     if (categoryDetailScreen) {
       return (
         <CategoryDetailScreen
           category={categoryDetailScreen}
-          onBack={handleBackFromCategory}
+          quotes={getQuotesByCategory(categoryDetailScreen)}
+          onBack={() => setCategoryDetailScreen(null)}
           isFavorite={isFavorite}
           onToggleFavorite={toggleFavorite}
           onAddReminder={addReminder}
@@ -57,8 +58,11 @@ export default function App() {
             onRefresh={refreshQuote}
             isFavorite={isFavorite}
             onToggleFavorite={toggleFavorite}
-            onNavigateToCategory={handleNavigateToCategory}
+            onNavigateToCategory={setCategoryDetailScreen}
             onAddReminder={addReminder}
+            getQuotesByCategory={getQuotesByCategory}
+            loading={loading}
+            refreshCategories={refreshCategories}
             colors={colors}
           />
         );
@@ -100,17 +104,19 @@ export default function App() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.bg }]}>
-      <StatusBar style={theme === "dark" ? "light" : "dark"} />
+      <RootSiblingParent>
+        <StatusBar style={theme === "dark" ? "light" : "dark"} />
 
-      <View style={styles.content}>{renderScreen()}</View>
+        <View style={styles.content}>{renderScreen()}</View>
 
-      {!categoryDetailScreen && (
-        <NavigationBar
-          currentScreen={currentScreen}
-          onNavigate={setCurrentScreen}
-          colors={colors}
-        />
-      )}
+        {!categoryDetailScreen && (
+          <NavigationBar
+            currentScreen={currentScreen}
+            onNavigate={setCurrentScreen}
+            colors={colors}
+          />
+        )}
+      </RootSiblingParent>
     </SafeAreaView>
   );
 }

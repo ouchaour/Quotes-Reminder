@@ -1,20 +1,31 @@
 import { useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { QuoteCategory, Quote } from "../types";
-import { quotes } from "../data/quotes";
+import { quotesApi } from "../services/quotesApi";
 
 export const useQuotes = () => {
   const [selectedCategory, setSelectedCategory] =
     useState<QuoteCategory>("all");
-  const [currentQuote, setCurrentQuote] = useState<Quote>(quotes.all[0]);
+  const [currentQuote, setCurrentQuote] = useState<Quote>({
+    text: "Loading...",
+    author: "",
+  });
+  const [categoryQuotes, setCategoryQuotes] = useState<
+    Record<QuoteCategory, Quote[]>
+  >({
+    all: [],
+    motivation: [],
+    success: [],
+    wisdom: [],
+    inspiration: [],
+  });
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     loadCategory();
+    loadQuoteOfDay();
+    loadAllCategories();
   }, []);
-
-  useEffect(() => {
-    loadRandomQuote();
-  }, [selectedCategory]);
 
   const loadCategory = async () => {
     const savedCategory = await AsyncStorage.getItem("category");
@@ -26,16 +37,53 @@ export const useQuotes = () => {
     setSelectedCategory(category);
   };
 
-  const loadRandomQuote = () => {
-    const categoryQuotes = quotes[selectedCategory];
-    const randomIndex = Math.floor(Math.random() * categoryQuotes.length);
-    setCurrentQuote(categoryQuotes[randomIndex]);
+  const loadQuoteOfDay = async () => {
+    const quote = await quotesApi.fetchQuoteOfDay();
+    if (quote) setCurrentQuote(quote);
   };
+
+  const loadAllCategories = async () => {
+    setLoading(true);
+    const categories: QuoteCategory[] = [
+      "motivation",
+      "success",
+      "wisdom",
+      "inspiration",
+    ];
+    const results: Record<QuoteCategory, Quote[]> = {
+      all: [],
+      motivation: [],
+      success: [],
+      wisdom: [],
+      inspiration: [],
+    };
+
+    for (const category of categories) {
+      const quotes = await quotesApi.fetchByCategory(category, 10);
+      results[category] = quotes;
+      results.all.push(...quotes);
+    }
+
+    setCategoryQuotes(results);
+    setLoading(false);
+  };
+
+  const loadRandomQuote = async () => {
+    const quote = await quotesApi.fetchRandom();
+    if (quote) setCurrentQuote(quote);
+  };
+
+  const getQuotesByCategory = (category: QuoteCategory) =>
+    categoryQuotes[category];
 
   return {
     selectedCategory,
     setCategory: saveCategory,
     currentQuote,
     refreshQuote: loadRandomQuote,
+    categoryQuotes,
+    getQuotesByCategory,
+    loading,
+    refreshCategories: loadAllCategories,
   };
 };

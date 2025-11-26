@@ -5,11 +5,11 @@ import {
   StyleSheet,
   ScrollView,
   Alert,
+  RefreshControl,
 } from "react-native";
 import { Quote, QuoteCategory } from "../types";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { quotes } from "../data/quotes";
 import { CategorySection } from "../components/CategorySection";
 import { QuoteActionsModal } from "../components/QuoteActionsModal";
 import { ReminderBottomSheet } from "../components/ReminderBottomSheet";
@@ -21,6 +21,9 @@ type Props = {
   onToggleFavorite: (quote: Quote) => void;
   onNavigateToCategory: (category: QuoteCategory) => void;
   onAddReminder: (day: string, time: string) => Promise<boolean>;
+  getQuotesByCategory: (category: QuoteCategory) => Quote[];
+  loading: boolean;
+  refreshCategories: () => void;
   colors: any;
 };
 
@@ -42,11 +45,15 @@ export const HomeScreen = ({
   onToggleFavorite,
   onNavigateToCategory,
   onAddReminder,
+  getQuotesByCategory,
+  loading,
+  refreshCategories,
   colors,
 }: Props) => {
   const [selectedQuote, setSelectedQuote] = useState<Quote | null>(null);
   const [showActionsModal, setShowActionsModal] = useState(false);
   const [showReminderSheet, setShowReminderSheet] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const handleQuotePress = (quote: Quote) => {
     setSelectedQuote(quote);
@@ -65,9 +72,25 @@ export const HomeScreen = ({
     }
   };
 
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await refreshCategories();
+    await onRefresh();
+    setRefreshing(false);
+  };
+
   return (
     <View style={[styles.container, { backgroundColor: colors.bg }]}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.accent}
+          />
+        }
+      >
         <View style={styles.header}>
           <Text style={[styles.title, { color: colors.text }]}>
             💭 Daily Wisdom
@@ -114,11 +137,12 @@ export const HomeScreen = ({
                 style={{ marginRight: 6 }}
               />
             }
-            quotes={quotes[category.key]}
+            quotes={getQuotesByCategory(category.key)}
             onSeeAll={() => onNavigateToCategory(category.key)}
             isFavorite={isFavorite}
             onQuotePress={handleQuotePress}
             colors={colors}
+            loading={loading}
           />
         ))}
 
