@@ -4,6 +4,7 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
+  Switch,
   Alert,
 } from "react-native";
 import { Theme, QuoteCategory } from "../types";
@@ -53,187 +54,340 @@ export const SettingsScreen = ({
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.bg }]}
+      contentContainerStyle={{ paddingBottom: 60 }}
+    >
       <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.text }]}>
-          <Ionicons
-            name="settings"
-            size={32}
-            color={colors.accent}
-            style={{ marginBottom: 6 }}
-          />{" "}
-          Settings
-        </Text>
+        <Text style={[styles.title, { color: colors.text }]}>Settings</Text>
+        <Ionicons name="settings-outline" size={30} color={colors.accent} />
       </View>
 
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
           Appearance
         </Text>
-        <View style={styles.optionsRow}>
-          <TouchableOpacity
-            style={[
-              styles.optionButton,
-              { backgroundColor: colors.card, borderColor: colors.border },
-              theme === "dark" && {
-                backgroundColor: colors.accent,
-                borderColor: colors.accent,
-              },
-            ]}
-            onPress={() => onThemeChange("dark")}
-          >
-            <Ionicons
-              name="moon"
-              size={22}
-              color={theme === "dark" ? "#fbff00ff" : colors.text}
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: colors.card, borderColor: colors.border },
+          ]}
+        >
+          <View style={styles.settingRow}>
+            <View style={styles.settingLeft}>
+              <View
+                style={[
+                  styles.iconContainer,
+                  { backgroundColor: colors.accent + "20" },
+                ]}
+              >
+                <Ionicons
+                  name={theme === "dark" ? "moon" : "sunny"}
+                  size={20}
+                  color={colors.accent}
+                />
+              </View>
+              <View>
+                <Text style={[styles.settingTitle, { color: colors.text }]}>
+                  Dark Mode
+                </Text>
+                <Text
+                  style={[styles.settingSubtitle, { color: colors.subtext }]}
+                >
+                  {theme === "dark" ? "On" : "Off"}
+                </Text>
+              </View>
+            </View>
+            <Switch
+              value={theme === "dark"}
+              onValueChange={(value) => onThemeChange(value ? "dark" : "light")}
+              trackColor={{ false: colors.border, true: colors.accent }}
+              thumbColor="#fff"
             />
-            <Text
-              style={[
-                styles.optionText,
-                { color: colors.text },
-                theme === "dark" && { color: "#fbff00ff" },
-              ]}
-            >
-              Dark
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.optionButton,
-              { backgroundColor: colors.card, borderColor: colors.border },
-              theme === "light" && {
-                backgroundColor: colors.accent,
-                borderColor: colors.accent,
-              },
-            ]}
-            onPress={() => onThemeChange("light")}
-          >
-            <Ionicons
-              name="sunny"
-              size={22}
-              color={theme === "light" ? "#fbff00ff" : colors.text}
-            />
-            <Text
-              style={[
-                styles.optionText,
-                { color: colors.text },
-                theme === "light" && { color: "#fbff00ff" },
-              ]}
-            >
-              Light
-            </Text>
-          </TouchableOpacity>
+          </View>
         </View>
       </View>
 
+      {/* Quote Category Section */}
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
           Quote Category
         </Text>
         <Text style={[styles.sectionSubtitle, { color: colors.subtext }]}>
-          Choose the type of quotes you want to receive
+          Type of quote of the Day you want to receive
         </Text>
-        {categories.map((category) => (
+
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: colors.card, borderColor: colors.border },
+          ]}
+        >
+          {categories.map((category, index) => (
+            <View key={category}>
+              <TouchableOpacity
+                style={styles.settingRow}
+                onPress={() => onCategoryChange(category)}
+              >
+                <View style={styles.settingLeft}>
+                  <View
+                    style={[
+                      styles.iconContainer,
+                      {
+                        backgroundColor:
+                          selectedCategory === category
+                            ? colors.accent
+                            : colors.accent + "20",
+                      },
+                    ]}
+                  >
+                    <Ionicons
+                      name={
+                        category === "all"
+                          ? "grid-outline"
+                          : category === "motivation"
+                          ? "flame-outline"
+                          : category === "success"
+                          ? "trophy-outline"
+                          : category === "wisdom"
+                          ? "bulb-outline"
+                          : "star-outline"
+                      }
+                      size={20}
+                      color={
+                        selectedCategory === category ? "#fff" : colors.accent
+                      }
+                    />
+                  </View>
+                  <View>
+                    <Text style={[styles.settingTitle, { color: colors.text }]}>
+                      {category.charAt(0).toUpperCase() + category.slice(1)}
+                    </Text>
+                  </View>
+                </View>
+                {selectedCategory === category && (
+                  <Ionicons
+                    name="checkmark-circle"
+                    size={24}
+                    color={colors.accent}
+                  />
+                )}
+              </TouchableOpacity>
+              {index < categories.length - 1 && (
+                <View
+                  style={[styles.divider, { backgroundColor: colors.border }]}
+                />
+              )}
+            </View>
+          ))}
+        </View>
+      </View>
+
+      {/* Data & Storage */}
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>
+          Data & Storage
+        </Text>
+
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: colors.card, borderColor: colors.border },
+          ]}
+        >
           <TouchableOpacity
-            key={category}
-            style={[
-              styles.categoryButton,
-              { backgroundColor: colors.card, borderColor: colors.border },
-              selectedCategory === category && {
-                backgroundColor: colors.accent,
-              },
-            ]}
-            onPress={() => onCategoryChange(category)}
+            style={styles.settingRow}
+            onPress={handleClearCache}
           >
-            <Text
-              style={[
-                styles.categoryText,
-                { color: colors.text },
-                selectedCategory === category && { color: "#fff" },
-              ]}
-            >
-              {category.charAt(0).toUpperCase() + category.slice(1)}
-            </Text>
-            {selectedCategory === category && (
-              <Ionicons name="checkmark" size={20} color="#fff" />
-            )}
+            <View style={styles.settingLeft}>
+              <View
+                style={[styles.iconContainer, { backgroundColor: "#ef444420" }]}
+              >
+                <Ionicons name="refresh-outline" size={20} color="#ef4444" />
+              </View>
+              <View>
+                <Text style={[styles.settingTitle, { color: "#ef4444" }]}>
+                  Clear Cache
+                </Text>
+                <Text
+                  style={[styles.settingSubtitle, { color: colors.subtext }]}
+                >
+                  Refresh quotes from server
+                </Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.subtext} />
           </TouchableOpacity>
-        ))}
+
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+          <TouchableOpacity style={styles.settingRow}>
+            <View style={styles.settingLeft}>
+              <View
+                style={[
+                  styles.iconContainer,
+                  { backgroundColor: colors.accent + "20" },
+                ]}
+              >
+                <Ionicons
+                  name="notifications-outline"
+                  size={20}
+                  color={colors.accent}
+                />
+              </View>
+              <View>
+                <Text style={[styles.settingTitle, { color: colors.text }]}>
+                  Notification Sound
+                </Text>
+                <Text
+                  style={[styles.settingSubtitle, { color: colors.subtext }]}
+                >
+                  Default
+                </Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.subtext} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Cache</Text>
-        <TouchableOpacity
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>About</Text>
+
+        <View
           style={[
-            styles.cacheButton,
+            styles.card,
             { backgroundColor: colors.card, borderColor: colors.border },
           ]}
-          onPress={handleClearCache}
         >
-          <Ionicons name="trash-outline" size={20} color={colors.accent} />
-          <Text style={[styles.cacheButtonText, { color: colors.text }]}>
-            Clear Cache
-          </Text>
-        </TouchableOpacity>
-        <Text style={[styles.cacheInfo, { color: colors.subtext }]}>
-          Quotes are cached for 1 hour to reduce API requests. Clear cache to
-          fetch fresh quotes.
-        </Text>
+          <TouchableOpacity style={styles.settingRow}>
+            <View style={styles.settingLeft}>
+              <View
+                style={[
+                  styles.iconContainer,
+                  { backgroundColor: colors.accent + "20" },
+                ]}
+              >
+                <Ionicons
+                  name="shield-checkmark-outline"
+                  size={20}
+                  color={colors.accent}
+                />
+              </View>
+              <View>
+                <Text style={[styles.settingTitle, { color: colors.text }]}>
+                  Privacy Policy
+                </Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.subtext} />
+          </TouchableOpacity>
+
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <View style={styles.settingRow}>
+            <View style={styles.settingLeft}>
+              <View
+                style={[
+                  styles.iconContainer,
+                  { backgroundColor: colors.accent + "20" },
+                ]}
+              >
+                <Ionicons
+                  name="information-circle-outline"
+                  size={20}
+                  color={colors.accent}
+                />
+              </View>
+              <View>
+                <Text style={[styles.settingTitle, { color: colors.text }]}>
+                  App Version
+                </Text>
+                <Text
+                  style={[styles.settingSubtitle, { color: colors.subtext }]}
+                >
+                  1.0.0
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+        </View>
       </View>
 
-      <View style={[styles.section, styles.infoSection]}>
-        <Text style={[styles.infoTitle, { color: colors.text }]}>About</Text>
-        <Text style={[styles.infoText, { color: colors.subtext }]}>
-          Quotes Reminder helps you stay motivated with daily inspirational
-          quotes delivered at your preferred times.
-        </Text>
-        <Text style={[styles.version, { color: colors.subtext }]}>
-          Version 1.0.0
-        </Text>
-      </View>
+      <Text style={[styles.footer, { color: colors.subtext }]}>
+        Made with ❤️ for daily motivation
+      </Text>
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1, paddingTop: 60 },
-  header: { alignItems: "center", marginBottom: 32 },
-  title: { fontSize: 28, fontWeight: "700" },
-  section: { paddingHorizontal: 24, marginBottom: 32 },
-  sectionTitle: { fontSize: 18, fontWeight: "600", marginBottom: 8 },
-  sectionSubtitle: { fontSize: 14, marginBottom: 16 },
-  optionsRow: { flexDirection: "row", gap: 12 },
-  optionButton: {
-    flex: 1,
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: "center",
-    borderWidth: 1,
-  },
-  optionText: { fontSize: 16, fontWeight: "600" },
-  categoryButton: {
+  header: {
+    paddingHorizontal: 24,
+    marginBottom: 32,
     flexDirection: "row",
+    alignItems: "center",
     justifyContent: "space-between",
-    alignItems: "center",
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
-    borderWidth: 1,
   },
-  categoryText: { fontSize: 16, fontWeight: "500" },
-  checkmark: { color: "#fff", fontSize: 18, fontWeight: "bold" },
-  cacheButton: {
+  title: {
+    fontSize: 30,
+    fontWeight: "bold",
+  },
+  section: {
+    paddingHorizontal: 24,
+    marginBottom: 28,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    marginBottom: 4,
+  },
+  sectionSubtitle: {
+    fontSize: 13,
+    marginBottom: 14,
+  },
+  card: {
+    borderRadius: 16,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  settingRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    justifyContent: "space-between",
     padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
   },
-  cacheButtonText: { fontSize: 16, fontWeight: "500" },
-  cacheInfo: { fontSize: 12, marginTop: 8, lineHeight: 18 },
-  infoSection: { paddingBottom: 40 },
-  infoTitle: { fontSize: 18, fontWeight: "600", marginBottom: 12 },
-  infoText: { fontSize: 14, lineHeight: 20, marginBottom: 16 },
-  version: { fontSize: 12, textAlign: "center" },
+  settingLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+    gap: 14,
+  },
+  iconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  settingTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    marginBottom: 2,
+  },
+  settingSubtitle: {
+    fontSize: 13,
+  },
+  divider: {
+    height: 1,
+    marginLeft: 70,
+  },
+  footer: {
+    textAlign: "center",
+    fontSize: 13,
+    marginTop: 20,
+    marginBottom: 40,
+  },
 });
