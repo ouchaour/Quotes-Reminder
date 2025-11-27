@@ -62,6 +62,7 @@ export const useQuotes = () => {
       const quotes = await quotesApi.fetchByCategory(category, 10);
       results[category] = quotes;
       results.all.push(...quotes);
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
 
     setCategoryQuotes(results);
@@ -76,6 +77,11 @@ export const useQuotes = () => {
   const getQuotesByCategory = (category: QuoteCategory) =>
     categoryQuotes[category];
 
+  const clearCache = async () => {
+    await quotesApi.clearCache();
+    await loadAllCategories();
+  };
+
   return {
     selectedCategory,
     setCategory: saveCategory,
@@ -85,5 +91,6 @@ export const useQuotes = () => {
     getQuotesByCategory,
     loading,
     refreshCategories: loadAllCategories,
+    clearCache,
   };
 };

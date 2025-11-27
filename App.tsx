@@ -29,6 +29,7 @@ export default function App() {
     getQuotesByCategory,
     loading,
     refreshCategories,
+    clearCache,
   } = useQuotes();
   const { reminders, addReminder, updateReminder, deleteReminder } =
     useReminders(selectedCategory);
@@ -96,6 +97,7 @@ export default function App() {
             onThemeChange={setTheme}
             selectedCategory={selectedCategory}
             onCategoryChange={setCategory}
+            onClearCache={clearCache}
             colors={colors}
           />
         );
