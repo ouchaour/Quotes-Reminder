@@ -5,40 +5,40 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/splash.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
-    "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.ouchaour.quotes",
-      "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
-      }
-    },
+    "plugins": [
+      "expo-notifications",
+      "expo-font"
+    ],
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false,
-      "package": "com.ouchaour.quotes"
+      "permissions": [
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "android.permission.USE_EXACT_ALARM",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "package": "com.ouchaour.quotereminders"
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
+    "notification": {
+      "color": "#FF6B6B",
+      "androidMode": "default",
+      "androidCollapsedTitle": "Quote Reminders"
     },
     "extra": {
       "eas": {
         "projectId": "85f22e81-4bfa-4f3e-a2b1-61d6d857bbf4"
       }
-    },
-    "plugins": [
-      "expo-notifications",
-      "expo-font"
-    ]
+    }
   }
 }

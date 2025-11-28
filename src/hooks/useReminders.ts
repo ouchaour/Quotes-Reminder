@@ -41,6 +41,17 @@ export const useReminders = (selectedCategory: string) => {
           "Notifications disabled",
           "Please enable notifications in system settings for reminders to work."
         );
+        return;
+      }
+
+      if (Platform.OS === "android") {
+        await Notifications.setNotificationChannelAsync("quotes", {
+          name: "Quote Reminders",
+          importance: Notifications.AndroidImportance.HIGH,
+          vibrationPattern: [0, 250, 250, 250],
+          lightColor: "#FF231F7C",
+          sound: "default",
+        });
       }
     } catch (err) {
       console.error("registerForPushNotifications error:", err);
@@ -65,10 +76,17 @@ export const useReminders = (selectedCategory: string) => {
     }
   };
 
-  const dayToWeekdayNumber = (day: string) => {
-    const idx = DAYS.indexOf(day);
-    if (idx === -1) return null;
-    return ((idx + 1) % 7) + 1;
+  const dayToWeekdayNumber = (day: string): number | null => {
+    const dayMap: { [key: string]: number } = {
+      Sunday: 1,
+      Monday: 2,
+      Tuesday: 3,
+      Wednesday: 4,
+      Thursday: 5,
+      Friday: 6,
+      Saturday: 7,
+    };
+    return dayMap[day] ?? null;
   };
 
   const scheduleNotification = async (
@@ -77,36 +95,39 @@ export const useReminders = (selectedCategory: string) => {
   ): Promise<string | null> => {
     try {
       const weekday = dayToWeekdayNumber(day);
-      if (!weekday) throw new Error("Invalid day: " + day);
+      if (!weekday) {
+        console.error("Invalid day:", day);
+        return null;
+      }
 
       const [hour, minute] = time.split(":").map(Number);
-      if (isNaN(hour) || isNaN(minute))
-        throw new Error("Invalid time: " + time);
+      if (isNaN(hour) || isNaN(minute)) {
+        console.error("Invalid time:", time);
+        return null;
+      }
 
       const categoryQuotes =
         quotes[selectedCategory as keyof typeof quotes] || quotes.all;
       const randomQuote =
         categoryQuotes[Math.floor(Math.random() * categoryQuotes.length)];
-
-      if (Platform.OS === "android") {
-        await Notifications.setNotificationChannelAsync("default", {
-          name: "Default",
-          importance: Notifications.AndroidImportance.DEFAULT,
-        });
-      }
-
       const id = await Notifications.scheduleNotificationAsync({
         content: {
-          title: "Daily Quote",
-          body: randomQuote?.text ?? "Here's your quote",
-          data: { author: randomQuote?.author ?? "" },
+          title: "💭 Daily Quote",
+          body:
+            randomQuote?.text ?? "Here's your inspirational quote for today!",
+          data: {
+            author: randomQuote?.author ?? "",
+            category: selectedCategory,
+          },
+          sound: true,
+          priority: Notifications.AndroidNotificationPriority.HIGH,
         },
         trigger: {
           weekday,
           hour,
           minute,
           repeats: true,
-        } as any,
+        } as Notifications.NotificationTriggerInput,
       });
 
       return id;
@@ -119,8 +140,8 @@ export const useReminders = (selectedCategory: string) => {
     try {
       if (reminders.some((r) => r.day === day && r.time === time)) {
         Alert.alert(
-          "Duplicate",
-          "A reminder already exists for this day/time."
+          "Duplicate Reminder",
+          "A reminder already exists for this day and time."
         );
         return false;
       }
@@ -128,8 +149,8 @@ export const useReminders = (selectedCategory: string) => {
       const notificationId = await scheduleNotification(day, time);
       if (!notificationId) {
         Alert.alert(
-          "Failed",
-          "Could not schedule notification. Check permissions or device."
+          "Scheduling Failed",
+          "Could not schedule notification. Make sure notifications are enabled and you're using a development build (not Expo Go)."
         );
         return false;
       }
@@ -150,13 +171,13 @@ export const useReminders = (selectedCategory: string) => {
 
   const updateReminder = async (id: string, day: string, time: string) => {
     try {
-      const r = reminders.find((x) => x.id === id);
-      if (!r) return false;
+      const reminder = reminders.find((x) => x.id === id);
+      if (!reminder) return false;
 
-      if (r.notificationId) {
+      if (reminder.notificationId) {
         try {
           await Notifications.cancelScheduledNotificationAsync(
-            r.notificationId
+            reminder.notificationId
           );
         } catch (err) {
           console.warn("Failed to cancel old notification:", err);
