@@ -59,7 +59,7 @@ export const useQuotes = () => {
     };
 
     for (const category of categories) {
-      const quotes = await quotesApi.fetchByCategory(category, 10);
+      const quotes = await quotesApi.fetchByCategory(category, 50);
       results[category] = quotes;
       results.all.push(...quotes);
       await new Promise((resolve) => setTimeout(resolve, 100));

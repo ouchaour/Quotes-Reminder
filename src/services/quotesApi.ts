@@ -64,7 +64,7 @@ const setCachedData = async (key: string, quotes: Quote[]): Promise<void> => {
 export const quotesApi = {
   fetchByCategory: async (
     category: QuoteCategory,
-    limit = 10
+    limit = 50
   ): Promise<Quote[]> => {
     const cacheKey = CACHE_KEYS[category];
 
