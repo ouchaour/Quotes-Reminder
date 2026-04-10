@@ -2,7 +2,7 @@
   "expo": {
     "name": "Daily Wisdom - Quote Reminders",
     "slug": "daily-wisdom-quotes",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -17,12 +17,13 @@
     ],
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/adaptive.png",
         "backgroundColor": "#6366f1"
       },
       "permissions": [
         "android.permission.SCHEDULE_EXACT_ALARM",
         "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
         "android.permission.USE_EXACT_ALARM",
         "android.permission.POST_NOTIFICATIONS"
       ]

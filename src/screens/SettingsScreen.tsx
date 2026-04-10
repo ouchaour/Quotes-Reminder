@@ -305,7 +305,7 @@ export const SettingsScreen = ({
                 <Text
                   style={[styles.settingSubtitle, { color: colors.subtext }]}
                 >
-                  1.0.0
+                  2.0.0
                 </Text>
               </View>
             </View>
