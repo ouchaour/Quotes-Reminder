@@ -1,11 +1,4 @@
-export type QuoteCategory =
-  | "all"
-  | "motivation"
-  | "success"
-  | "wisdom"
-  | "inspiration";
-
-type Quote = { text: string; author: string };
+import { Quote, QuoteCategory } from "../types";
 
 export const quotes: Record<QuoteCategory, Quote[]> = {
   all: [

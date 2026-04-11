@@ -1,13 +1,19 @@
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { useRef } from "react";
+import { View, Text, TouchableOpacity, StyleSheet, Animated } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Quote } from "../types";
+import { ColorPalette } from "../theme/colors";
+import { typography } from "../theme/typography";
+import { radius, shadows, spacing } from "../theme/spacing";
+import { usePressAnimation, useEntranceAnimation } from "../theme/animations";
 
 type Props = {
   quote: Quote;
   isFavorite: boolean;
   onPress: () => void;
-  colors: any;
+  colors: ColorPalette;
   compact?: boolean;
+  index?: number;
 };
 
 export const QuoteCard = ({
@@ -16,95 +22,138 @@ export const QuoteCard = ({
   onPress,
   colors,
   compact = false,
+  index = 0,
 }: Props) => {
-  return (
-    <TouchableOpacity
-      style={[
-        styles.card,
-        { backgroundColor: colors.card, borderColor: colors.border },
-        compact && styles.compactCard,
-      ]}
-      onPress={onPress}
-      activeOpacity={0.7}
-    >
-      {isFavorite && (
-        <View
-          style={[styles.favoriteBadge, { backgroundColor: colors.favorite }]}
-        >
-          <Ionicons name="heart" size={14} color="#fff" />
-        </View>
-      )}
+  const { scale, onPressIn, onPressOut } = usePressAnimation();
+  const { opacity, translateY } = useEntranceAnimation(index * 80, 16);
 
-      <View style={styles.content}>
-        <Text
+  return (
+    <Animated.View
+      style={[
+        { opacity, transform: [{ translateY }, { scale }] },
+      ]}
+    >
+      <TouchableOpacity
+        style={[
+          styles.card,
+          {
+            backgroundColor: colors.card,
+            borderColor: colors.border,
+            shadowColor: colors.shadow,
+          },
+          compact && styles.compactCard,
+        ]}
+        onPress={onPress}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        activeOpacity={1}
+      >
+        {/* Decorative accent line */}
+        <View
           style={[
-            styles.quoteText,
-            { color: colors.text },
-            compact && styles.compactText,
+            styles.accentLine,
+            { backgroundColor: colors.accent },
           ]}
-        >
-          "{quote.text}"
-        </Text>
-        <Text
-          style={[
-            styles.quoteAuthor,
-            { color: colors.subtext },
-            compact && styles.compactAuthor,
-          ]}
-        >
-          — {quote.author}
-        </Text>
-      </View>
-    </TouchableOpacity>
+        />
+
+        {/* Favorite badge */}
+        {isFavorite && (
+          <View
+            style={[
+              styles.favoriteBadge,
+              { backgroundColor: colors.favorite },
+            ]}
+          >
+            <Ionicons name="heart" size={12} color="#fff" />
+          </View>
+        )}
+
+        <View style={styles.content}>
+          {/* Opening quote mark */}
+          <Text
+            style={[
+              styles.quoteMark,
+              { color: colors.accent, opacity: 0.2 },
+            ]}
+          >
+            "
+          </Text>
+
+          <Text
+            style={[
+              compact ? styles.compactText : styles.quoteText,
+              { color: colors.text },
+            ]}
+          >
+            {quote.text}
+          </Text>
+
+          <Text
+            style={[
+              styles.quoteAuthor,
+              { color: colors.subtext },
+              compact && styles.compactAuthor,
+            ]}
+          >
+            — {quote.author}
+          </Text>
+        </View>
+      </TouchableOpacity>
+    </Animated.View>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    padding: 22,
-    borderRadius: 18,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    marginBottom: 16,
-    minHeight: 140,
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    marginBottom: spacing.lg,
+    overflow: "hidden",
+    ...shadows.md,
   },
   compactCard: {
-    minHeight: 150,
-    padding: 20,
+    marginBottom: spacing.md,
+  },
+  accentLine: {
+    height: 3,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
   },
   content: {
-    flex: 1,
-    paddingTop: 6,
-    paddingRight: 6,
+    padding: spacing["2xl"],
+    paddingTop: spacing.xl,
+  },
+  quoteMark: {
+    fontSize: 48,
+    fontWeight: "800",
+    lineHeight: 48,
+    marginBottom: -12,
+    marginLeft: -4,
   },
   quoteText: {
-    fontSize: 16,
-    lineHeight: 24,
-    marginBottom: 12,
+    ...typography.quote,
+    marginBottom: spacing.md,
   },
   compactText: {
-    fontSize: 15,
-    lineHeight: 22,
+    ...typography.quoteSmall,
+    marginBottom: spacing.sm,
   },
   quoteAuthor: {
-    fontSize: 14,
-    fontStyle: "italic",
-    opacity: 0.9,
+    ...typography.quoteAuthor,
+    opacity: 0.85,
   },
   compactAuthor: {
-    fontSize: 13,
+    fontSize: 12,
   },
   favoriteBadge: {
     position: "absolute",
-    top: 10,
-    right: 10,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: 12,
-    flexDirection: "row",
+    top: spacing.lg,
+    right: spacing.lg,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     alignItems: "center",
+    justifyContent: "center",
+    zIndex: 1,
   },
 });

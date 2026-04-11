@@ -7,15 +7,20 @@ import {
   StyleSheet,
   ScrollView,
   TextInput,
+  Animated,
 } from "react-native";
+import { useRef, useEffect } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { DAYS } from "../types";
+import { ColorPalette } from "../theme/colors";
+import { typography } from "../theme/typography";
+import { radius, spacing, shadows } from "../theme/spacing";
 
 type Props = {
   visible: boolean;
   onClose: () => void;
   onConfirm: (day: string, time: string) => void;
-  colors: any;
+  colors: ColorPalette;
 };
 
 export const ReminderBottomSheet = ({
@@ -27,6 +32,29 @@ export const ReminderBottomSheet = ({
   const [selectedDay, setSelectedDay] = useState("Monday");
   const [hours, setHours] = useState("08");
   const [minutes, setMinutes] = useState("00");
+  const slideAnim = useRef(new Animated.Value(400)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (visible) {
+      Animated.parallel([
+        Animated.spring(slideAnim, {
+          toValue: 0,
+          tension: 100,
+          friction: 14,
+          useNativeDriver: true,
+        }),
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 250,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    } else {
+      slideAnim.setValue(400);
+      fadeAnim.setValue(0);
+    }
+  }, [visible]);
 
   const handleConfirm = () => {
     const h = parseInt(hours) || 0;
@@ -44,227 +72,293 @@ export const ReminderBottomSheet = ({
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType="none"
       onRequestClose={onClose}
     >
-      <TouchableOpacity
-        style={styles.overlay}
-        activeOpacity={1}
-        onPress={onClose}
-      >
+      <Animated.View style={[styles.overlayBg, { opacity: fadeAnim }]}>
         <TouchableOpacity
+          style={StyleSheet.absoluteFill}
           activeOpacity={1}
-          style={[styles.sheet, { backgroundColor: colors.card }]}
-        >
-          <View style={styles.header}>
-            <View style={styles.handle} />
+          onPress={onClose}
+        />
+      </Animated.View>
+
+      <Animated.View
+        style={[
+          styles.sheet,
+          {
+            backgroundColor: colors.card,
+            shadowColor: colors.shadow,
+            transform: [{ translateY: slideAnim }],
+          },
+        ]}
+      >
+        {/* Handle */}
+        <View
+          style={[styles.handle, { backgroundColor: colors.border }]}
+        />
+
+        <View style={styles.header}>
+          <View style={styles.headerLeft}>
+            <View
+              style={[
+                styles.headerIcon,
+                { backgroundColor: colors.accentLight },
+              ]}
+            >
+              <Ionicons
+                name="notifications"
+                size={18}
+                color={colors.accent}
+              />
+            </View>
             <Text style={[styles.title, { color: colors.text }]}>
               Set Reminder
             </Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-              <Ionicons name="close" size={24} color={colors.subtext} />
-            </TouchableOpacity>
           </View>
+          <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+            <View
+              style={[
+                styles.closeCircle,
+                { backgroundColor: colors.accentLight },
+              ]}
+            >
+              <Ionicons name="close" size={18} color={colors.subtext} />
+            </View>
+          </TouchableOpacity>
+        </View>
 
-          <ScrollView style={styles.content}>
-            <Text style={[styles.label, { color: colors.text }]}>
-              Select Day
-            </Text>
-            <View style={styles.daysGrid}>
-              {DAYS.map((day) => (
+        <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+          <Text style={[styles.label, { color: colors.text }]}>
+            Select Day
+          </Text>
+          <View style={styles.daysGrid}>
+            {DAYS.map((day) => {
+              const active = selectedDay === day;
+              return (
                 <TouchableOpacity
                   key={day}
                   style={[
                     styles.dayButton,
-                    { backgroundColor: colors.bg, borderColor: colors.border },
-                    selectedDay === day && {
+                    {
+                      backgroundColor: colors.bgAlt,
+                      borderColor: colors.border,
+                    },
+                    active && {
                       backgroundColor: colors.accent,
                       borderColor: colors.accent,
                     },
                   ]}
                   onPress={() => setSelectedDay(day)}
+                  activeOpacity={0.7}
                 >
                   <Text
                     style={[
                       styles.dayText,
-                      { color: colors.text },
-                      selectedDay === day && { color: "#fff" },
+                      { color: colors.subtext },
+                      active && { color: "#fff", fontWeight: "700" },
                     ]}
                   >
                     {day.slice(0, 3)}
                   </Text>
                 </TouchableOpacity>
-              ))}
-            </View>
-
-            <Text style={[styles.label, { color: colors.text }]}>
-              Select Time
-            </Text>
-            <View style={styles.timeInputs}>
-              <View style={styles.inputGroup}>
-                <Text style={[styles.inputLabel, { color: colors.subtext }]}>
-                  Hour
-                </Text>
-                <TextInput
-                  style={[
-                    styles.input,
-                    {
-                      backgroundColor: colors.bg,
-                      color: colors.text,
-                      borderColor: colors.border,
-                    },
-                  ]}
-                  value={hours}
-                  onChangeText={setHours}
-                  keyboardType="number-pad"
-                  maxLength={2}
-                  placeholder="08"
-                  placeholderTextColor={colors.subtext}
-                />
-              </View>
-
-              <Text style={[styles.separator, { color: colors.text }]}>:</Text>
-
-              <View style={styles.inputGroup}>
-                <Text style={[styles.inputLabel, { color: colors.subtext }]}>
-                  Minute
-                </Text>
-                <TextInput
-                  style={[
-                    styles.input,
-                    {
-                      backgroundColor: colors.bg,
-                      color: colors.text,
-                      borderColor: colors.border,
-                    },
-                  ]}
-                  value={minutes}
-                  onChangeText={setMinutes}
-                  keyboardType="number-pad"
-                  maxLength={2}
-                  placeholder="00"
-                  placeholderTextColor={colors.subtext}
-                />
-              </View>
-            </View>
-          </ScrollView>
-
-          <View style={styles.footer}>
-            <TouchableOpacity
-              style={[styles.confirmButton, { backgroundColor: colors.accent }]}
-              onPress={handleConfirm}
-            >
-              <Ionicons name="checkmark" size={24} color="#fff" />
-              <Text style={styles.confirmText}>Set Reminder</Text>
-            </TouchableOpacity>
+              );
+            })}
           </View>
-        </TouchableOpacity>
-      </TouchableOpacity>
+
+          <Text style={[styles.label, { color: colors.text }]}>
+            Select Time
+          </Text>
+          <View style={styles.timeInputs}>
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: colors.subtext }]}>
+                Hour
+              </Text>
+              <TextInput
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: colors.bgAlt,
+                    color: colors.text,
+                    borderColor: colors.border,
+                  },
+                ]}
+                value={hours}
+                onChangeText={setHours}
+                keyboardType="number-pad"
+                maxLength={2}
+                placeholder="08"
+                placeholderTextColor={colors.subtext}
+              />
+            </View>
+
+            <View style={styles.separatorContainer}>
+              <Text style={[styles.separator, { color: colors.accent }]}>
+                :
+              </Text>
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: colors.subtext }]}>
+                Minute
+              </Text>
+              <TextInput
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: colors.bgAlt,
+                    color: colors.text,
+                    borderColor: colors.border,
+                  },
+                ]}
+                value={minutes}
+                onChangeText={setMinutes}
+                keyboardType="number-pad"
+                maxLength={2}
+                placeholder="00"
+                placeholderTextColor={colors.subtext}
+              />
+            </View>
+          </View>
+        </ScrollView>
+
+        <View style={styles.footer}>
+          <TouchableOpacity
+            style={[styles.confirmButton, { backgroundColor: colors.accent }]}
+            onPress={handleConfirm}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="checkmark-circle" size={22} color="#fff" />
+            <Text style={styles.confirmText}>Set Reminder</Text>
+          </TouchableOpacity>
+        </View>
+      </Animated.View>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.6)",
-    justifyContent: "flex-end",
+  overlayBg: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.55)",
   },
   sheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    position: "absolute",
+    bottom: 0,
+    width: "100%",
+    borderTopLeftRadius: radius["3xl"],
+    borderTopRightRadius: radius["3xl"],
     maxHeight: "80%",
-  },
-  header: {
-    alignItems: "center",
-    paddingTop: 12,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(0,0,0,0.1)",
+    ...shadows.xl,
   },
   handle: {
     width: 40,
     height: 4,
-    backgroundColor: "#ddd",
     borderRadius: 2,
-    marginBottom: 12,
+    alignSelf: "center",
+    marginTop: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: spacing["2xl"],
+    paddingVertical: spacing.lg,
+  },
+  headerLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+  },
+  headerIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.md,
+    alignItems: "center",
+    justifyContent: "center",
   },
   title: {
-    fontSize: 20,
-    fontWeight: "700",
+    ...typography.h3,
   },
   closeButton: {
-    position: "absolute",
-    right: 16,
-    top: 16,
-    padding: 4,
+    padding: spacing.xs,
+  },
+  closeCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
   },
   content: {
-    padding: 24,
+    paddingHorizontal: spacing["2xl"],
   },
   label: {
-    fontSize: 16,
-    fontWeight: "600",
-    marginBottom: 12,
+    ...typography.label,
+    marginBottom: spacing.md,
   },
   daysGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8,
-    marginBottom: 24,
+    gap: spacing.sm,
+    marginBottom: spacing["2xl"],
   },
   dayButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 12,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.md,
     borderWidth: 1,
   },
   dayText: {
-    fontSize: 14,
-    fontWeight: "600",
+    ...typography.labelSmall,
   },
   timeInputs: {
     flexDirection: "row",
     justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 24,
+    alignItems: "flex-end",
+    marginBottom: spacing["2xl"],
+    gap: spacing.sm,
   },
   inputGroup: {
     alignItems: "center",
   },
   inputLabel: {
-    fontSize: 12,
-    marginBottom: 8,
+    ...typography.caption,
+    marginBottom: spacing.sm,
+    textTransform: "uppercase",
+    letterSpacing: 1,
   },
   input: {
     width: 80,
-    height: 60,
-    borderRadius: 12,
-    borderWidth: 2,
-    fontSize: 28,
-    fontWeight: "bold",
+    height: 64,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    ...typography.number,
     textAlign: "center",
+  },
+  separatorContainer: {
+    paddingBottom: spacing.lg,
   },
   separator: {
     fontSize: 32,
-    fontWeight: "bold",
-    marginHorizontal: 16,
+    fontWeight: "800",
   },
   footer: {
-    padding: 24,
-    paddingBottom: 40,
+    padding: spacing["2xl"],
+    paddingBottom: spacing["4xl"],
   },
   confirmButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
-    paddingVertical: 16,
-    borderRadius: 12,
+    gap: spacing.sm,
+    paddingVertical: spacing.lg,
+    borderRadius: radius.lg,
+    ...shadows.md,
   },
   confirmText: {
     color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
+    ...typography.button,
   },
 });

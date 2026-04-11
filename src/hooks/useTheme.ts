@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Theme } from "../types";
-import { getColors } from "../theme/colors";
+import { getColors, ColorPalette } from "../theme/colors";
 
 export const useTheme = () => {
   const [theme, setTheme] = useState<Theme>("dark");

@@ -4,11 +4,15 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
+  Animated,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Quote, QuoteCategory } from "../types";
 import { QuoteCard } from "./QuoteCard";
+import { ColorPalette, getCategoryColor } from "../theme/colors";
+import { typography } from "../theme/typography";
+import { radius, spacing, shadows } from "../theme/spacing";
+import { useEntranceAnimation } from "../theme/animations";
 
 type Props = {
   category: QuoteCategory;
@@ -18,9 +22,34 @@ type Props = {
   onSeeAll: () => void;
   isFavorite: (quote: Quote) => boolean;
   onQuotePress: (quote: Quote) => void;
-  colors: any;
+  colors: ColorPalette;
   loading?: boolean;
 };
+
+const ShimmerCard = ({ colors }: { colors: ColorPalette }) => (
+  <View
+    style={[
+      styles.shimmerCard,
+      { backgroundColor: colors.shimmer, borderColor: colors.borderLight },
+    ]}
+  >
+    <View
+      style={[styles.shimmerLine, { backgroundColor: colors.border, width: "80%" }]}
+    />
+    <View
+      style={[styles.shimmerLine, { backgroundColor: colors.border, width: "100%" }]}
+    />
+    <View
+      style={[styles.shimmerLine, { backgroundColor: colors.border, width: "60%" }]}
+    />
+    <View
+      style={[
+        styles.shimmerLineSm,
+        { backgroundColor: colors.border, width: "40%", marginTop: 12 },
+      ]}
+    />
+  </View>
+);
 
 export const CategorySection = ({
   category,
@@ -33,29 +62,56 @@ export const CategorySection = ({
   colors,
   loading = false,
 }: Props) => {
+  const { opacity, translateY } = useEntranceAnimation(200);
+  const categoryColor = getCategoryColor(category, colors);
+
   return (
-    <View style={styles.section}>
+    <Animated.View
+      style={[styles.section, { opacity, transform: [{ translateY }] }]}
+    >
       <View style={styles.sectionHeader}>
         <View style={styles.titleContainer}>
-          <Text style={styles.icon}>{icon}</Text>
+          <View
+            style={[
+              styles.iconBadge,
+              { backgroundColor: categoryColor + "18" },
+            ]}
+          >
+            {icon}
+          </View>
           <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
         </View>
         <TouchableOpacity onPress={onSeeAll} style={styles.seeAllButton}>
           <Text style={[styles.seeAllText, { color: colors.accent }]}>
             See all
           </Text>
-          <Ionicons name="chevron-forward" size={16} color={colors.accent} />
+          <Ionicons name="chevron-forward" size={14} color={colors.accent} />
         </TouchableOpacity>
       </View>
 
       {loading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.accent} />
-        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+        >
+          {[0, 1, 2].map((i) => (
+            <View key={`shimmer-${i}`} style={styles.cardWrapper}>
+              <ShimmerCard colors={colors} />
+            </View>
+          ))}
+        </ScrollView>
       ) : quotes.length === 0 ? (
-        <Text style={[styles.emptyText, { color: colors.subtext }]}>
-          No quotes available
-        </Text>
+        <View style={styles.emptyContainer}>
+          <Ionicons
+            name="document-text-outline"
+            size={32}
+            color={colors.subtext}
+          />
+          <Text style={[styles.emptyText, { color: colors.subtext }]}>
+            No quotes available
+          </Text>
+        </View>
       ) : (
         <ScrollView
           horizontal
@@ -70,63 +126,86 @@ export const CategorySection = ({
                 onPress={() => onQuotePress(quote)}
                 colors={colors}
                 compact
+                index={index}
               />
             </View>
           ))}
         </ScrollView>
       )}
-    </View>
+    </Animated.View>
   );
 };
 
 const styles = StyleSheet.create({
   section: {
-    marginBottom: 32,
+    marginBottom: spacing["3xl"],
   },
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 24,
-    marginBottom: 16,
+    paddingHorizontal: spacing["2xl"],
+    marginBottom: spacing.lg,
   },
   titleContainer: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: spacing.md,
   },
-  icon: {
-    fontSize: 24,
+  iconBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.md,
+    alignItems: "center",
+    justifyContent: "center",
   },
   title: {
-    fontSize: 20,
-    fontWeight: "700",
+    ...typography.h3,
   },
   seeAllButton: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: 2,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
   },
   seeAllText: {
-    fontSize: 14,
-    fontWeight: "600",
+    ...typography.labelSmall,
   },
   scrollContent: {
-    paddingLeft: 24,
-    paddingRight: 12,
+    paddingLeft: spacing["2xl"],
+    paddingRight: spacing.md,
   },
   cardWrapper: {
     width: 280,
-    marginRight: 12,
+    marginRight: spacing.md,
   },
-  loadingContainer: {
-    height: 160,
-    justifyContent: "center",
+  emptyContainer: {
     alignItems: "center",
+    paddingVertical: spacing["4xl"],
+    gap: spacing.sm,
   },
   emptyText: {
+    ...typography.bodySmall,
     textAlign: "center",
-    fontSize: 14,
-    paddingVertical: 32,
+  },
+  // Shimmer skeleton styles
+  shimmerCard: {
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    padding: spacing["2xl"],
+    height: 170,
+    justifyContent: "center",
+    gap: spacing.sm,
+  },
+  shimmerLine: {
+    height: 12,
+    borderRadius: 6,
+    opacity: 0.5,
+  },
+  shimmerLineSm: {
+    height: 10,
+    borderRadius: 5,
+    opacity: 0.4,
   },
 });

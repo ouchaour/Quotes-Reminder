@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useState, useEffect } from "react";
+import { StyleSheet, View, Animated } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import * as Font from "expo-font";
 import { Screen, QuoteCategory } from "./src/types";
 import { useTheme } from "./src/hooks/useTheme";
 import { useQuotes } from "./src/hooks/useQuotes";
@@ -14,8 +15,16 @@ import { RemindersScreen } from "./src/screens/RemindersScreen";
 import { SettingsScreen } from "./src/screens/SettingsScreen";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RootSiblingParent } from "react-native-root-siblings";
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+} from "@expo-google-fonts/inter";
 
 export default function App() {
+  const [fontsLoaded, setFontsLoaded] = useState(false);
   const [currentScreen, setCurrentScreen] = useState<Screen>("home");
   const [categoryDetailScreen, setCategoryDetailScreen] =
     useState<QuoteCategory | null>(null);
@@ -35,6 +44,54 @@ export default function App() {
     useReminders(selectedCategory);
 
   const { favorites, toggleFavorite, isFavorite } = useFavorites();
+
+  // Screen transition animation
+  const fadeAnim = useState(new Animated.Value(1))[0];
+
+  useEffect(() => {
+    loadFonts();
+  }, []);
+
+  const loadFonts = async () => {
+    try {
+      await Font.loadAsync({
+        Inter_400Regular,
+        Inter_500Medium,
+        Inter_600SemiBold,
+        Inter_700Bold,
+        Inter_800ExtraBold,
+      });
+    } catch (e) {
+      console.warn("Font loading failed, using system fonts:", e);
+    } finally {
+      setFontsLoaded(true);
+    }
+  };
+
+  const handleScreenChange = (screen: Screen) => {
+    // Fade out
+    Animated.timing(fadeAnim, {
+      toValue: 0,
+      duration: 120,
+      useNativeDriver: true,
+    }).start(() => {
+      setCurrentScreen(screen);
+      // Fade in
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 200,
+        useNativeDriver: true,
+      }).start();
+    });
+  };
+
+  if (!fontsLoaded) {
+    return (
+      <View style={[styles.loading, { backgroundColor: colors.bg }]}>
+        <StatusBar style={theme === "dark" ? "light" : "dark"} />
+      </View>
+    );
+  }
 
   const renderScreen = () => {
     if (categoryDetailScreen) {
@@ -109,12 +166,14 @@ export default function App() {
       <RootSiblingParent>
         <StatusBar style={theme === "dark" ? "light" : "dark"} />
 
-        <View style={styles.content}>{renderScreen()}</View>
+        <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
+          {renderScreen()}
+        </Animated.View>
 
         {!categoryDetailScreen && (
           <NavigationBar
             currentScreen={currentScreen}
-            onNavigate={setCurrentScreen}
+            onNavigate={handleScreenChange}
             colors={colors}
           />
         )}
@@ -129,5 +188,10 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+  },
+  loading: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

@@ -6,13 +6,22 @@ import {
   ScrollView,
   Alert,
   RefreshControl,
+  Animated,
 } from "react-native";
+import { useRef, useEffect } from "react";
 import { Quote, QuoteCategory } from "../types";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { CategorySection } from "../components/CategorySection";
 import { QuoteActionsModal } from "../components/QuoteActionsModal";
 import { ReminderBottomSheet } from "../components/ReminderBottomSheet";
+import { ColorPalette, getCategoryColor } from "../theme/colors";
+import { typography } from "../theme/typography";
+import { radius, spacing, shadows, screenPadding } from "../theme/spacing";
+import {
+  useEntranceAnimation,
+  usePressAnimation,
+} from "../theme/animations";
 
 type Props = {
   currentQuote: Quote;
@@ -24,7 +33,7 @@ type Props = {
   getQuotesByCategory: (category: QuoteCategory) => Quote[];
   loading: boolean;
   refreshCategories: () => void;
-  colors: any;
+  colors: ColorPalette;
 };
 
 const CATEGORIES: {
@@ -37,6 +46,14 @@ const CATEGORIES: {
   { key: "wisdom", label: "Wisdom", icon: "school" },
   { key: "inspiration", label: "Inspiration", icon: "sparkles" },
 ];
+
+const getGreeting = (): { text: string; emoji: string } => {
+  const hour = new Date().getHours();
+  if (hour < 12) return { text: "Good Morning", emoji: "☀️" };
+  if (hour < 17) return { text: "Good Afternoon", emoji: "🌤️" };
+  if (hour < 21) return { text: "Good Evening", emoji: "🌅" };
+  return { text: "Good Night", emoji: "🌙" };
+};
 
 export const HomeScreen = ({
   currentQuote,
@@ -54,6 +71,12 @@ export const HomeScreen = ({
   const [showActionsModal, setShowActionsModal] = useState(false);
   const [showReminderSheet, setShowReminderSheet] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+
+  const headerAnim = useEntranceAnimation(0, 20);
+  const heroAnim = useEntranceAnimation(150, 30);
+  const { scale: refreshScale, onPressIn, onPressOut } = usePressAnimation();
+
+  const greeting = getGreeting();
 
   const handleQuotePress = (quote: Quote) => {
     setSelectedQuote(quote);
@@ -88,42 +111,161 @@ export const HomeScreen = ({
             refreshing={refreshing}
             onRefresh={handleRefresh}
             tintColor={colors.accent}
+            colors={[colors.accent]}
           />
         }
       >
-        <View style={styles.header}>
+        {/* Header with greeting */}
+        <Animated.View
+          style={[
+            styles.header,
+            {
+              opacity: headerAnim.opacity,
+              transform: [{ translateY: headerAnim.translateY }],
+            },
+          ]}
+        >
+          <Text style={[styles.greeting, { color: colors.subtext }]}>
+            {greeting.emoji} {greeting.text}
+          </Text>
           <Text style={[styles.title, { color: colors.text }]}>
-            💭 Daily Wisdom
+            Daily Wisdom
           </Text>
           <Text style={[styles.subtitle, { color: colors.subtext }]}>
             Find inspiration for every moment
           </Text>
-        </View>
+        </Animated.View>
 
-        <View style={styles.dailySection}>
-          <TouchableOpacity
+        {/* Hero Quote Card */}
+        <Animated.View
+          style={[
+            styles.heroSection,
+            {
+              opacity: heroAnim.opacity,
+              transform: [{ translateY: heroAnim.translateY }],
+            },
+          ]}
+        >
+          <View
             style={[
-              styles.dailyCard,
-              { backgroundColor: colors.card, borderColor: colors.border },
+              styles.heroCard,
+              {
+                backgroundColor: colors.card,
+                borderColor: colors.border,
+                shadowColor: colors.shadow,
+              },
             ]}
-            onPress={onRefresh}
-            activeOpacity={0.8}
           >
-            <Text style={[styles.dailyText, { color: colors.text }]}>
-              "{currentQuote.text}"
-            </Text>
-            <Text style={[styles.dailyAuthor, { color: colors.subtext }]}>
-              — {currentQuote.author}
-            </Text>
-            <View
-              style={[styles.refreshButton, { backgroundColor: colors.accent }]}
-            >
-              <Ionicons name="refresh" size={18} color="#fff" />
-              <Text style={styles.refreshText}>New quote</Text>
+            {/* Gradient-like accent top bar */}
+            <View style={styles.heroAccent}>
+              <View
+                style={[
+                  styles.heroAccentLeft,
+                  { backgroundColor: colors.gradientStart },
+                ]}
+              />
+              <View
+                style={[
+                  styles.heroAccentRight,
+                  { backgroundColor: colors.gradientEnd },
+                ]}
+              />
             </View>
-          </TouchableOpacity>
-        </View>
 
+            {/* Label */}
+            <View style={styles.heroLabel}>
+              <View
+                style={[
+                  styles.heroLabelBadge,
+                  { backgroundColor: colors.accentLight },
+                ]}
+              >
+                <Ionicons name="sunny" size={14} color={colors.accent} />
+                <Text
+                  style={[styles.heroLabelText, { color: colors.accent }]}
+                >
+                  Quote of the Day
+                </Text>
+              </View>
+            </View>
+
+            {/* Quote content */}
+            <View style={styles.heroContent}>
+              <Text
+                style={[styles.heroQuoteMark, { color: colors.accent }]}
+              >
+                "
+              </Text>
+              <Text style={[styles.heroText, { color: colors.text }]}>
+                {currentQuote.text}
+              </Text>
+              <Text style={[styles.heroAuthor, { color: colors.subtext }]}>
+                — {currentQuote.author}
+              </Text>
+            </View>
+
+            {/* Action buttons */}
+            <View style={styles.heroActions}>
+              <TouchableOpacity
+                onPress={() => {
+                  if (currentQuote) onToggleFavorite(currentQuote);
+                }}
+                style={[
+                  styles.heroActionBtn,
+                  { backgroundColor: colors.bgAlt },
+                ]}
+                activeOpacity={0.7}
+              >
+                <Ionicons
+                  name={
+                    isFavorite(currentQuote) ? "heart" : "heart-outline"
+                  }
+                  size={20}
+                  color={
+                    isFavorite(currentQuote)
+                      ? colors.favorite
+                      : colors.subtext
+                  }
+                />
+              </TouchableOpacity>
+
+              <Animated.View
+                style={{ transform: [{ scale: refreshScale }] }}
+              >
+                <TouchableOpacity
+                  style={[
+                    styles.refreshButton,
+                    { backgroundColor: colors.accent },
+                  ]}
+                  onPress={onRefresh}
+                  onPressIn={onPressIn}
+                  onPressOut={onPressOut}
+                  activeOpacity={1}
+                >
+                  <Ionicons name="refresh" size={16} color="#fff" />
+                  <Text style={styles.refreshText}>New Quote</Text>
+                </TouchableOpacity>
+              </Animated.View>
+
+              <TouchableOpacity
+                onPress={() => handleQuotePress(currentQuote)}
+                style={[
+                  styles.heroActionBtn,
+                  { backgroundColor: colors.bgAlt },
+                ]}
+                activeOpacity={0.7}
+              >
+                <Ionicons
+                  name="ellipsis-horizontal"
+                  size={20}
+                  color={colors.subtext}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Animated.View>
+
+        {/* Category Sections */}
         {CATEGORIES.map((category) => (
           <CategorySection
             key={category.key}
@@ -132,9 +274,8 @@ export const HomeScreen = ({
             icon={
               <Ionicons
                 name={category.icon}
-                size={22}
-                color={colors.yellow}
-                style={{ marginRight: 6 }}
+                size={20}
+                color={getCategoryColor(category.key, colors)}
               />
             }
             quotes={getQuotesByCategory(category.key)}
@@ -172,57 +313,118 @@ export const HomeScreen = ({
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingTop: 60 },
+  container: {
+    flex: 1,
+    paddingTop: screenPadding.top,
+  },
   header: {
-    paddingHorizontal: 24,
-    marginBottom: 24,
+    paddingHorizontal: screenPadding.horizontal,
+    marginBottom: spacing["2xl"],
+  },
+  greeting: {
+    ...typography.labelSmall,
+    marginBottom: spacing.xs,
+    textTransform: "uppercase",
+    letterSpacing: 1.5,
   },
   title: {
-    fontSize: 34,
-    fontWeight: "800",
-    marginBottom: 4,
+    ...typography.h1,
+    marginBottom: spacing.xs,
   },
   subtitle: {
-    alignSelf: "center",
-    fontSize: 16,
-    opacity: 0.9,
+    ...typography.body,
+    opacity: 0.8,
   },
-  dailySection: {
-    paddingHorizontal: 24,
-    marginBottom: 32,
+  heroSection: {
+    paddingHorizontal: screenPadding.horizontal,
+    marginBottom: spacing["3xl"],
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    marginBottom: 12,
-  },
-  dailyCard: {
-    padding: 24,
-    borderRadius: 20,
+  heroCard: {
+    borderRadius: radius["2xl"],
     borderWidth: 1,
-    gap: 12,
+    overflow: "hidden",
+    ...shadows.lg,
   },
-  dailyText: {
-    fontSize: 18,
-    lineHeight: 28,
-    textAlign: "center",
+  heroAccent: {
+    flexDirection: "row",
+    height: 4,
   },
-  dailyAuthor: {
-    fontSize: 14,
-    fontStyle: "italic",
-    textAlign: "center",
+  heroAccentLeft: {
+    flex: 1,
+    borderTopLeftRadius: radius["2xl"],
+  },
+  heroAccentRight: {
+    flex: 1,
+    borderTopRightRadius: radius["2xl"],
+  },
+  heroLabel: {
+    paddingHorizontal: spacing["2xl"],
+    paddingTop: spacing.xl,
+  },
+  heroLabelBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: spacing.xs,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.full,
+  },
+  heroLabelText: {
+    ...typography.caption,
+    fontWeight: "600",
+  },
+  heroContent: {
+    paddingHorizontal: spacing["2xl"],
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xl,
+  },
+  heroQuoteMark: {
+    fontSize: 48,
+    fontWeight: "800",
+    lineHeight: 48,
+    opacity: 0.2,
+    marginBottom: -8,
+    marginLeft: -4,
+  },
+  heroText: {
+    ...typography.quote,
+    marginBottom: spacing.md,
+  },
+  heroAuthor: {
+    ...typography.quoteAuthor,
+    opacity: 0.75,
+  },
+  heroActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.md,
+    paddingHorizontal: spacing["2xl"],
+    paddingBottom: spacing["2xl"],
+  },
+  heroActionBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
   },
   refreshButton: {
     flexDirection: "row",
-    gap: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 20,
+    gap: spacing.sm,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.full,
     alignItems: "center",
-    alignSelf: "center",
+    ...shadows.sm,
   },
-  refreshText: { color: "#fff", fontWeight: "600", fontSize: 15 },
+  refreshText: {
+    color: "#fff",
+    ...typography.labelSmall,
+    fontWeight: "700",
+  },
   bottomPadding: {
-    height: 40,
+    height: spacing["4xl"],
   },
 });

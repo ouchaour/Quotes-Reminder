@@ -1,17 +1,21 @@
 import { useState } from "react";
-import { ScrollView, View, Text, StyleSheet, Alert } from "react-native";
+import { ScrollView, View, Text, StyleSheet, Alert, Animated } from "react-native";
 import { Quote } from "../types";
 import { QuoteCard } from "../components/QuoteCard";
 import { QuoteActionsModal } from "../components/QuoteActionsModal";
 import { ReminderBottomSheet } from "../components/ReminderBottomSheet";
 import { Ionicons } from "@expo/vector-icons";
+import { ColorPalette } from "../theme/colors";
+import { typography } from "../theme/typography";
+import { radius, spacing, screenPadding } from "../theme/spacing";
+import { useEntranceAnimation } from "../theme/animations";
 
 type Props = {
   favorites: Quote[];
   isFavorite: (quote: Quote) => boolean;
   onToggleFavorite: (quote: Quote) => void;
   onAddReminder: (day: string, time: string) => Promise<boolean>;
-  colors: any;
+  colors: ColorPalette;
 };
 
 export const FavoritesScreen = ({
@@ -24,6 +28,8 @@ export const FavoritesScreen = ({
   const [selectedQuote, setSelectedQuote] = useState<Quote | null>(null);
   const [showActionsModal, setShowActionsModal] = useState(false);
   const [showReminderSheet, setShowReminderSheet] = useState(false);
+
+  const headerAnim = useEntranceAnimation(0, 20);
 
   const handleQuotePress = (quote: Quote) => {
     setSelectedQuote(quote);
@@ -45,42 +51,65 @@ export const FavoritesScreen = ({
   return (
     <View style={[styles.container, { backgroundColor: colors.bg }]}>
       <ScrollView showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
+        {/* Header */}
+        <Animated.View
+          style={[
+            styles.header,
+            {
+              opacity: headerAnim.opacity,
+              transform: [{ translateY: headerAnim.translateY }],
+            },
+          ]}
+        >
           <Text style={[styles.title, { color: colors.text }]}>
-            ❤️ Favorites
+            Favorites
           </Text>
-          <Text style={[styles.subtitle, { color: colors.subtext }]}>
-            {favorites.length} saved{" "}
-            {favorites.length === 1 ? "quote" : "quotes"}
-          </Text>
-        </View>
+          <View
+            style={[
+              styles.countBadge,
+              { backgroundColor: colors.accentLight },
+            ]}
+          >
+            <Ionicons name="heart" size={14} color={colors.favorite} />
+            <Text style={[styles.countText, { color: colors.accent }]}>
+              {favorites.length} {favorites.length === 1 ? "quote" : "quotes"}
+            </Text>
+          </View>
+        </Animated.View>
 
         <View style={styles.quotesContainer}>
           {favorites.length === 0 ? (
             <View style={styles.emptyState}>
-              <Ionicons
-                name="heart-dislike-outline"
-                size={80}
-                color={colors.subtext}
-                style={{ marginBottom: 16 }}
-              />
+              <View
+                style={[
+                  styles.emptyIcon,
+                  { backgroundColor: colors.accentLight },
+                ]}
+              >
+                <Ionicons
+                  name="heart-outline"
+                  size={48}
+                  color={colors.accent}
+                />
+              </View>
               <Text style={[styles.emptyTitle, { color: colors.text }]}>
                 No favorites yet
               </Text>
               <Text style={[styles.emptyText, { color: colors.subtext }]}>
-                Explore quotes and tap the menu to add favorites
+                Tap on any quote to open the actions menu and add it to your
+                favorites collection
               </Text>
             </View>
           ) : (
             favorites.map((quote, index) => (
-              <View key={`fav-${index}`} style={styles.quoteWrapper}>
-                <QuoteCard
-                  quote={quote}
-                  isFavorite={isFavorite(quote)}
-                  onPress={() => handleQuotePress(quote)}
-                  colors={colors}
-                />
-              </View>
+              <QuoteCard
+                key={`fav-${index}`}
+                quote={quote}
+                isFavorite={isFavorite(quote)}
+                onPress={() => handleQuotePress(quote)}
+                colors={colors}
+                index={index}
+              />
             ))
           )}
         </View>
@@ -113,43 +142,55 @@ export const FavoritesScreen = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 60,
+    paddingTop: screenPadding.top,
   },
   header: {
-    paddingHorizontal: 24,
-    marginBottom: 24,
-    alignItems: "center",
-    gap: 6,
+    paddingHorizontal: screenPadding.horizontal,
+    marginBottom: spacing["2xl"],
   },
   title: {
-    fontSize: 30,
-    fontWeight: "700",
+    ...typography.h1,
+    marginBottom: spacing.md,
   },
-  subtitle: {
-    fontSize: 15,
+  countBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: spacing.xs,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.full,
+  },
+  countText: {
+    ...typography.caption,
+    fontWeight: "600",
   },
   quotesContainer: {
-    paddingHorizontal: 24,
-  },
-  quoteWrapper: {
-    marginBottom: 16,
+    paddingHorizontal: screenPadding.horizontal,
   },
   emptyState: {
     alignItems: "center",
-    paddingVertical: 80,
-    paddingHorizontal: 40,
+    paddingVertical: spacing["6xl"],
+    paddingHorizontal: spacing["3xl"],
+  },
+  emptyIcon: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: spacing["2xl"],
   },
   emptyTitle: {
-    fontSize: 20,
-    fontWeight: "600",
-    marginBottom: 6,
+    ...typography.h3,
+    marginBottom: spacing.sm,
   },
   emptyText: {
-    fontSize: 14,
+    ...typography.body,
     textAlign: "center",
-    lineHeight: 20,
+    lineHeight: 22,
   },
   bottomPadding: {
-    height: 50,
+    height: spacing["5xl"],
   },
 });

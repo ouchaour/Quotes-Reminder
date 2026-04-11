@@ -10,13 +10,16 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { Reminder, DAYS } from "../types";
 import { TimePickerModal } from "./TimePickerModal";
+import { ColorPalette } from "../theme/colors";
+import { typography } from "../theme/typography";
+import { radius, spacing, shadows } from "../theme/spacing";
 
 type Props = {
   visible: boolean;
   reminder: Reminder | null;
   onClose: () => void;
   onUpdate: (day: string, time: string) => void;
-  colors: any;
+  colors: ColorPalette;
 };
 
 export const EditReminderModal = ({
@@ -46,13 +49,39 @@ export const EditReminderModal = ({
   return (
     <Modal visible={visible} transparent animationType="slide">
       <View style={styles.overlay}>
-        <View style={[styles.modal, { backgroundColor: colors.card }]}>
+        <View
+          style={[
+            styles.modal,
+            {
+              backgroundColor: colors.card,
+              shadowColor: colors.shadow,
+            },
+          ]}
+        >
+          {/* Header */}
           <View style={styles.header}>
-            <Text style={[styles.title, { color: colors.text }]}>
-              Edit Reminder
-            </Text>
+            <View style={styles.headerLeft}>
+              <View
+                style={[
+                  styles.headerIcon,
+                  { backgroundColor: colors.accentLight },
+                ]}
+              >
+                <Ionicons name="create" size={18} color={colors.accent} />
+              </View>
+              <Text style={[styles.title, { color: colors.text }]}>
+                Edit Reminder
+              </Text>
+            </View>
             <TouchableOpacity onPress={onClose}>
-              <Ionicons name="close" size={28} color={colors.subtext} />
+              <View
+                style={[
+                  styles.closeCircle,
+                  { backgroundColor: colors.accentLight },
+                ]}
+              >
+                <Ionicons name="close" size={18} color={colors.subtext} />
+              </View>
             </TouchableOpacity>
           </View>
 
@@ -60,7 +89,7 @@ export const EditReminderModal = ({
             style={styles.content}
             showsVerticalScrollIndicator={false}
           >
-            <Text style={[styles.label, { color: colors.subtext }]}>
+            <Text style={[styles.label, { color: colors.text }]}>
               Select Day
             </Text>
             <ScrollView
@@ -77,7 +106,7 @@ export const EditReminderModal = ({
                       styles.dayButton,
                       {
                         borderColor: colors.border,
-                        backgroundColor: colors.bg,
+                        backgroundColor: colors.bgAlt,
                       },
                       active && {
                         backgroundColor: colors.accent,
@@ -85,12 +114,13 @@ export const EditReminderModal = ({
                       },
                     ]}
                     onPress={() => setSelectedDay(day)}
+                    activeOpacity={0.7}
                   >
                     <Text
                       style={[
                         styles.dayText,
                         { color: colors.subtext },
-                        active && { color: "#fff" },
+                        active && { color: "#fff", fontWeight: "700" },
                       ]}
                     >
                       {day.slice(0, 3)}
@@ -100,34 +130,47 @@ export const EditReminderModal = ({
               })}
             </ScrollView>
 
-            <Text style={[styles.label, { color: colors.subtext }]}>
+            <Text style={[styles.label, { color: colors.text }]}>
               Select Time
             </Text>
             <TouchableOpacity
               style={[
                 styles.timeDisplay,
                 {
-                  backgroundColor: colors.bg,
+                  backgroundColor: colors.bgAlt,
                   borderColor: colors.border,
                 },
               ]}
               onPress={() => setShowTimePicker(true)}
+              activeOpacity={0.7}
             >
               <Text style={[styles.timeDisplayText, { color: colors.text }]}>
                 {selectedTime}
               </Text>
-              <Ionicons name="time-outline" size={26} color={colors.subtext} />
+              <View
+                style={[
+                  styles.timeIcon,
+                  { backgroundColor: colors.accentLight },
+                ]}
+              >
+                <Ionicons name="time" size={20} color={colors.accent} />
+              </View>
             </TouchableOpacity>
           </ScrollView>
 
+          {/* Buttons */}
           <View style={styles.buttons}>
             <TouchableOpacity
               style={[
                 styles.button,
                 styles.cancelButton,
-                { backgroundColor: colors.bg, borderColor: colors.border },
+                {
+                  backgroundColor: colors.bgAlt,
+                  borderColor: colors.border,
+                },
               ]}
               onPress={onClose}
+              activeOpacity={0.7}
             >
               <Text style={[styles.buttonText, { color: colors.subtext }]}>
                 Cancel
@@ -136,13 +179,16 @@ export const EditReminderModal = ({
             <TouchableOpacity
               style={[styles.button, { backgroundColor: colors.accent }]}
               onPress={handleUpdate}
+              activeOpacity={0.8}
             >
               <Ionicons
-                name="checkmark-circle-outline"
-                size={20}
+                name="checkmark-circle"
+                size={18}
                 color="#fff"
               />
-              <Text style={[styles.buttonText, { color: "#fff" }]}>Update</Text>
+              <Text style={[styles.buttonText, { color: "#fff" }]}>
+                Update
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -162,80 +208,103 @@ export const EditReminderModal = ({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.7)",
+    backgroundColor: "rgba(0,0,0,0.6)",
     justifyContent: "flex-end",
   },
   modal: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingTop: 20,
-    paddingBottom: 40,
-    paddingHorizontal: 24,
+    borderTopLeftRadius: radius["3xl"],
+    borderTopRightRadius: radius["3xl"],
+    paddingTop: spacing.xl,
+    paddingBottom: spacing["4xl"],
+    paddingHorizontal: spacing["2xl"],
     maxHeight: "80%",
+    ...shadows.xl,
   },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 24,
+    marginBottom: spacing["2xl"],
+  },
+  headerLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+  },
+  headerIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.md,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  closeCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
   },
   title: {
-    fontSize: 24,
-    fontWeight: "bold",
+    ...typography.h3,
   },
   content: {
-    marginBottom: 24,
+    marginBottom: spacing["2xl"],
   },
   label: {
-    fontSize: 14,
-    marginBottom: 12,
-    marginTop: 8,
+    ...typography.label,
+    marginBottom: spacing.md,
+    marginTop: spacing.sm,
   },
   dayPicker: {
-    marginBottom: 20,
+    marginBottom: spacing.xl,
   },
   dayButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 18,
-    marginRight: 10,
-    borderRadius: 12,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xl,
+    marginRight: spacing.sm,
+    borderRadius: radius.md,
     borderWidth: 1,
   },
   dayText: {
-    fontWeight: "600",
-    fontSize: 15,
+    ...typography.labelSmall,
   },
   timeDisplay: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 18,
-    borderRadius: 14,
+    padding: spacing.xl,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   timeDisplayText: {
-    fontSize: 28,
-    fontWeight: "bold",
+    ...typography.number,
+  },
+  timeIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.md,
+    alignItems: "center",
+    justifyContent: "center",
   },
   buttons: {
     flexDirection: "row",
-    gap: 12,
+    gap: spacing.md,
   },
   button: {
     flex: 1,
-    paddingVertical: 16,
-    borderRadius: 12,
+    paddingVertical: spacing.lg,
+    borderRadius: radius.lg,
     alignItems: "center",
     flexDirection: "row",
     justifyContent: "center",
-    gap: 6,
+    gap: spacing.xs,
   },
   cancelButton: {
     borderWidth: 1,
   },
   buttonText: {
-    fontSize: 16,
-    fontWeight: "600",
+    ...typography.button,
   },
 });

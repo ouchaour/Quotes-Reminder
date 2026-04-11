@@ -6,12 +6,20 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
+  Animated,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { Quote, QuoteCategory } from "../types";
+import { Ionicons } from "@expo/vector-icons";
 import { QuoteCard } from "../components/QuoteCard";
 import { QuoteActionsModal } from "../components/QuoteActionsModal";
 import { ReminderBottomSheet } from "../components/ReminderBottomSheet";
+import { ColorPalette, getCategoryColor } from "../theme/colors";
+import { typography } from "../theme/typography";
+import { radius, spacing, shadows, screenPadding } from "../theme/spacing";
+import {
+  useEntranceAnimation,
+  usePressAnimation,
+} from "../theme/animations";
 
 type Props = {
   category: QuoteCategory;
@@ -20,38 +28,15 @@ type Props = {
   isFavorite: (quote: Quote) => boolean;
   onToggleFavorite: (quote: Quote) => void;
   onAddReminder: (day: string, time: string) => Promise<boolean>;
-  colors: any;
+  colors: ColorPalette;
 };
 
-const CATEGORY_INFO: Record<
-  QuoteCategory,
-  { label: string; icon: keyof typeof Ionicons.glyphMap; description: string }
-> = {
-  all: {
-    label: "All Quotes",
-    icon: "star",
-    description: "Browse all available quotes",
-  },
-  motivation: {
-    label: "Motivation",
-    icon: "flame",
-    description: "Push yourself to achieve greatness",
-  },
-  success: {
-    label: "Success",
-    icon: "trophy",
-    description: "Learn from those who made it",
-  },
-  wisdom: {
-    label: "Wisdom",
-    icon: "school",
-    description: "Timeless insights and life lessons",
-  },
-  inspiration: {
-    label: "Inspiration",
-    icon: "sparkles",
-    description: "Spark your creativity and dreams",
-  },
+const CATEGORY_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
+  motivation: "flame",
+  success: "trophy",
+  wisdom: "school",
+  inspiration: "sparkles",
+  all: "grid",
 };
 
 export const CategoryDetailScreen = ({
@@ -67,11 +52,17 @@ export const CategoryDetailScreen = ({
   const [showActionsModal, setShowActionsModal] = useState(false);
   const [showReminderSheet, setShowReminderSheet] = useState(false);
 
-  const categoryInfo = CATEGORY_INFO[category];
+  const headerAnim = useEntranceAnimation(0, 20);
+  const { scale: backScale, onPressIn, onPressOut } = usePressAnimation();
+  const categoryColor = getCategoryColor(category, colors);
 
   const handleQuotePress = (quote: Quote) => {
     setSelectedQuote(quote);
     setShowActionsModal(true);
+  };
+
+  const handleSetReminder = () => {
+    setShowReminderSheet(true);
   };
 
   const handleReminderConfirm = async (day: string, time: string) => {
@@ -82,51 +73,106 @@ export const CategoryDetailScreen = ({
     }
   };
 
+  const categoryLabel =
+    category.charAt(0).toUpperCase() + category.slice(1);
+
   return (
     <View style={[styles.container, { backgroundColor: colors.bg }]}>
-      <View style={[styles.header, { borderBottomColor: colors.border }]}>
-        <TouchableOpacity onPress={onBack} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={colors.text} />
-        </TouchableOpacity>
-        <View style={styles.headerContent}>
-          <Text style={styles.headerIcon}>
-            <Ionicons
-              name={categoryInfo.icon}
-              size={35}
-              color={colors.yellow}
-              style={{ marginRight: 6 }}
-            />
-          </Text>
-          <View>
-            <Text style={[styles.headerTitle, { color: colors.text }]}>
-              {categoryInfo.label}
-            </Text>
-            <Text style={[styles.headerSubtitle, { color: colors.subtext }]}>
-              {quotes.length} quotes
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: spacing["4xl"] }}
+      >
+        {/* Header */}
+        <Animated.View
+          style={[
+            styles.header,
+            {
+              opacity: headerAnim.opacity,
+              transform: [{ translateY: headerAnim.translateY }],
+            },
+          ]}
+        >
+          <Animated.View style={{ transform: [{ scale: backScale }] }}>
+            <TouchableOpacity
+              onPress={onBack}
+              onPressIn={onPressIn}
+              onPressOut={onPressOut}
+              activeOpacity={1}
+              style={[
+                styles.backButton,
+                { backgroundColor: colors.accentLight },
+              ]}
+            >
+              <Ionicons
+                name="arrow-back"
+                size={20}
+                color={colors.accent}
+              />
+            </TouchableOpacity>
+          </Animated.View>
+
+          <View style={styles.headerContent}>
+            <View style={styles.headerRow}>
+              <View
+                style={[
+                  styles.categoryBadge,
+                  { backgroundColor: categoryColor + "18" },
+                ]}
+              >
+                <Ionicons
+                  name={
+                    (CATEGORY_ICONS[category] || "grid") as any
+                  }
+                  size={20}
+                  color={categoryColor}
+                />
+              </View>
+              <Text style={[styles.title, { color: colors.text }]}>
+                {categoryLabel}
+              </Text>
+            </View>
+            <Text style={[styles.subtitle, { color: colors.subtext }]}>
+              {quotes.length} {quotes.length === 1 ? "quote" : "quotes"}
             </Text>
           </View>
-        </View>
-      </View>
+        </Animated.View>
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={[styles.description, { color: colors.subtext }]}>
-          {categoryInfo.description}
-        </Text>
-
-        <View style={styles.quotesList}>
-          {quotes.map((quote, index) => (
-            <View key={`${category}-${index}`} style={styles.quoteWrapper}>
+        {/* Quotes grid */}
+        <View style={styles.quotesContainer}>
+          {quotes.length === 0 ? (
+            <View style={styles.emptyState}>
+              <View
+                style={[
+                  styles.emptyIcon,
+                  { backgroundColor: colors.accentLight },
+                ]}
+              >
+                <Ionicons
+                  name="document-text-outline"
+                  size={40}
+                  color={colors.accent}
+                />
+              </View>
+              <Text style={[styles.emptyTitle, { color: colors.text }]}>
+                No quotes found
+              </Text>
+              <Text style={[styles.emptyText, { color: colors.subtext }]}>
+                Pull down to refresh and load new quotes
+              </Text>
+            </View>
+          ) : (
+            quotes.map((quote, index) => (
               <QuoteCard
+                key={`detail-${index}`}
                 quote={quote}
                 isFavorite={isFavorite(quote)}
                 onPress={() => handleQuotePress(quote)}
                 colors={colors}
+                index={index}
               />
-            </View>
-          ))}
+            ))
+          )}
         </View>
-
-        <View style={styles.bottomPadding} />
       </ScrollView>
 
       <QuoteActionsModal
@@ -137,7 +183,7 @@ export const CategoryDetailScreen = ({
         onToggleFavorite={() =>
           selectedQuote && onToggleFavorite(selectedQuote)
         }
-        onSetReminder={() => setShowReminderSheet(true)}
+        onSetReminder={handleSetReminder}
         colors={colors}
       />
 
@@ -154,51 +200,64 @@ export const CategoryDetailScreen = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    paddingTop: screenPadding.top,
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingTop: 60,
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
+    paddingHorizontal: screenPadding.horizontal,
+    marginBottom: spacing["2xl"],
   },
   backButton: {
-    padding: 8,
-    marginRight: 8,
+    width: 40,
+    height: 40,
+    borderRadius: radius.md,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: spacing.lg,
   },
   headerContent: {
+    gap: spacing.xs,
+  },
+  headerRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: spacing.md,
   },
-  headerIcon: {
-    fontSize: 32,
-  },
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: "700",
-  },
-  headerSubtitle: {
-    fontSize: 14,
-  },
-  content: {
-    flex: 1,
-  },
-  description: {
-    fontSize: 16,
-    lineHeight: 24,
-    paddingHorizontal: 24,
-    paddingVertical: 20,
-    textAlign: "center",
-  },
-  quotesList: {
-    paddingHorizontal: 24,
-  },
-  quoteWrapper: {
-    marginBottom: 16,
-  },
-  bottomPadding: {
+  categoryBadge: {
+    width: 40,
     height: 40,
+    borderRadius: radius.md,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  title: {
+    ...typography.h1,
+  },
+  subtitle: {
+    ...typography.body,
+    marginLeft: 52,
+  },
+  quotesContainer: {
+    paddingHorizontal: screenPadding.horizontal,
+  },
+  emptyState: {
+    alignItems: "center",
+    paddingVertical: spacing["6xl"],
+  },
+  emptyIcon: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: spacing.xl,
+  },
+  emptyTitle: {
+    ...typography.h3,
+    marginBottom: spacing.sm,
+  },
+  emptyText: {
+    ...typography.body,
+    textAlign: "center",
+    opacity: 0.7,
   },
 });

@@ -7,13 +7,17 @@ import {
   StyleSheet,
   TextInput,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { ColorPalette } from "../theme/colors";
+import { typography } from "../theme/typography";
+import { radius, spacing, shadows } from "../theme/spacing";
 
 type Props = {
   visible: boolean;
   onClose: () => void;
   onSelect: (time: string) => void;
   initialTime?: string;
-  colors: any;
+  colors: ColorPalette;
 };
 
 export const TimePickerModal = ({
@@ -42,21 +46,41 @@ export const TimePickerModal = ({
   return (
     <Modal visible={visible} transparent animationType="fade">
       <View style={styles.overlay}>
-        <View style={[styles.modal, { backgroundColor: colors.card }]}>
-          <Text style={[styles.title, { color: colors.text }]}>
-            Select Time
-          </Text>
+        <View
+          style={[
+            styles.modal,
+            {
+              backgroundColor: colors.card,
+              shadowColor: colors.shadow,
+            },
+          ]}
+        >
+          {/* Header */}
+          <View style={styles.header}>
+            <View
+              style={[
+                styles.headerIcon,
+                { backgroundColor: colors.accentLight },
+              ]}
+            >
+              <Ionicons name="time" size={20} color={colors.accent} />
+            </View>
+            <Text style={[styles.title, { color: colors.text }]}>
+              Select Time
+            </Text>
+          </View>
 
+          {/* Time inputs */}
           <View style={styles.timeInputs}>
             <View style={styles.inputGroup}>
               <Text style={[styles.label, { color: colors.subtext }]}>
-                Hour
+                HOUR
               </Text>
               <TextInput
                 style={[
                   styles.input,
                   {
-                    backgroundColor: colors.bg,
+                    backgroundColor: colors.bgAlt,
                     color: colors.text,
                     borderColor: colors.border,
                   },
@@ -70,17 +94,21 @@ export const TimePickerModal = ({
               />
             </View>
 
-            <Text style={[styles.separator, { color: colors.text }]}>:</Text>
+            <View style={styles.separatorContainer}>
+              <Text style={[styles.separator, { color: colors.accent }]}>
+                :
+              </Text>
+            </View>
 
             <View style={styles.inputGroup}>
               <Text style={[styles.label, { color: colors.subtext }]}>
-                Minute
+                MINUTE
               </Text>
               <TextInput
                 style={[
                   styles.input,
                   {
-                    backgroundColor: colors.bg,
+                    backgroundColor: colors.bgAlt,
                     color: colors.text,
                     borderColor: colors.border,
                   },
@@ -95,19 +123,33 @@ export const TimePickerModal = ({
             </View>
           </View>
 
+          {/* Buttons */}
           <View style={styles.buttons}>
             <TouchableOpacity
-              style={[styles.button, { backgroundColor: colors.bg }]}
+              style={[
+                styles.button,
+                {
+                  backgroundColor: colors.bgAlt,
+                  borderColor: colors.border,
+                  borderWidth: 1,
+                },
+              ]}
               onPress={onClose}
+              activeOpacity={0.7}
             >
               <Text style={[styles.buttonText, { color: colors.subtext }]}>
                 Cancel
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.button, { backgroundColor: colors.accent }]}
+              style={[
+                styles.button,
+                { backgroundColor: colors.accent },
+              ]}
               onPress={handleConfirm}
+              activeOpacity={0.8}
             >
+              <Ionicons name="checkmark" size={18} color="#fff" />
               <Text style={[styles.buttonText, { color: "#fff" }]}>
                 Confirm
               </Text>
@@ -122,60 +164,77 @@ export const TimePickerModal = ({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.7)",
+    backgroundColor: "rgba(0,0,0,0.6)",
     justifyContent: "center",
     alignItems: "center",
   },
   modal: {
     width: "85%",
-    borderRadius: 20,
-    padding: 24,
+    borderRadius: radius["2xl"],
+    padding: spacing["2xl"],
+    ...shadows.xl,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    marginBottom: spacing["2xl"],
+  },
+  headerIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.md,
+    alignItems: "center",
+    justifyContent: "center",
   },
   title: {
-    fontSize: 22,
-    fontWeight: "bold",
-    marginBottom: 24,
-    textAlign: "center",
+    ...typography.h3,
   },
   timeInputs: {
     flexDirection: "row",
     justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 32,
+    alignItems: "flex-end",
+    marginBottom: spacing["3xl"],
+    gap: spacing.sm,
   },
   inputGroup: {
     alignItems: "center",
   },
   label: {
-    fontSize: 12,
-    marginBottom: 8,
+    ...typography.caption,
+    marginBottom: spacing.sm,
+    letterSpacing: 1.5,
+    fontWeight: "600",
   },
   input: {
-    width: 80,
-    height: 60,
-    borderRadius: 12,
-    borderWidth: 2,
-    fontSize: 28,
-    fontWeight: "bold",
+    width: 84,
+    height: 68,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    ...typography.number,
     textAlign: "center",
+  },
+  separatorContainer: {
+    paddingBottom: spacing.xl,
   },
   separator: {
     fontSize: 32,
-    fontWeight: "bold",
-    marginHorizontal: 16,
+    fontWeight: "800",
   },
   buttons: {
     flexDirection: "row",
-    gap: 12,
+    gap: spacing.md,
   },
   button: {
     flex: 1,
-    paddingVertical: 14,
-    borderRadius: 12,
+    paddingVertical: spacing.lg,
+    borderRadius: radius.lg,
     alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: spacing.xs,
   },
   buttonText: {
-    fontSize: 16,
-    fontWeight: "600",
+    ...typography.button,
   },
 });
