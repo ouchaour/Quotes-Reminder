@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Modal,
   View,
@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   StyleSheet,
   TextInput,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ColorPalette } from "../theme/colors";
@@ -30,6 +32,13 @@ export const TimePickerModal = ({
   const [hours, setHours] = useState(initialTime.split(":")[0]);
   const [minutes, setMinutes] = useState(initialTime.split(":")[1]);
 
+  useEffect(() => {
+    if (visible) {
+      setHours(initialTime.split(":")[0]);
+      setMinutes(initialTime.split(":")[1]);
+    }
+  }, [visible, initialTime]);
+
   const handleConfirm = () => {
     const h = parseInt(hours) || 0;
     const m = parseInt(minutes) || 0;
@@ -45,7 +54,10 @@ export const TimePickerModal = ({
 
   return (
     <Modal visible={visible} transparent animationType="fade">
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView 
+        style={styles.overlay}
+        behavior="padding"
+      >
         <View
           style={[
             styles.modal,
@@ -156,7 +168,7 @@ export const TimePickerModal = ({
             </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

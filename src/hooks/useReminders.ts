@@ -121,6 +121,7 @@ export const useReminders = (selectedCategory: string) => {
           },
           sound: true,
           priority: Notifications.AndroidNotificationPriority.HIGH,
+          ...(Platform.OS === "android" ? { channelId: "quotes" } : {}),
         },
         trigger: {
           weekday,

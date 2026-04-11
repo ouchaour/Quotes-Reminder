@@ -8,6 +8,8 @@ import {
   ScrollView,
   TextInput,
   Animated,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { useRef, useEffect } from "react";
 import { Ionicons } from "@expo/vector-icons";
@@ -32,6 +34,14 @@ export const ReminderBottomSheet = ({
   const [selectedDay, setSelectedDay] = useState("Monday");
   const [hours, setHours] = useState("08");
   const [minutes, setMinutes] = useState("00");
+
+  useEffect(() => {
+    if (visible) {
+      setSelectedDay("Monday");
+      setHours("08");
+      setMinutes("00");
+    }
+  }, [visible]);
   const slideAnim = useRef(new Animated.Value(400)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
@@ -83,16 +93,21 @@ export const ReminderBottomSheet = ({
         />
       </Animated.View>
 
-      <Animated.View
-        style={[
-          styles.sheet,
-          {
-            backgroundColor: colors.card,
-            shadowColor: colors.shadow,
-            transform: [{ translateY: slideAnim }],
-          },
-        ]}
+      <KeyboardAvoidingView
+        style={[StyleSheet.absoluteFill, { justifyContent: "flex-end" }]}
+        behavior="padding"
+        pointerEvents="box-none"
       >
+        <Animated.View
+          style={[
+            styles.sheet,
+            {
+              backgroundColor: colors.card,
+              shadowColor: colors.shadow,
+              transform: [{ translateY: slideAnim }],
+            },
+          ]}
+        >
         {/* Handle */}
         <View
           style={[styles.handle, { backgroundColor: colors.border }]}
@@ -233,6 +248,7 @@ export const ReminderBottomSheet = ({
           </TouchableOpacity>
         </View>
       </Animated.View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };
@@ -243,8 +259,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.55)",
   },
   sheet: {
-    position: "absolute",
-    bottom: 0,
     width: "100%",
     borderTopLeftRadius: radius["3xl"],
     borderTopRightRadius: radius["3xl"],

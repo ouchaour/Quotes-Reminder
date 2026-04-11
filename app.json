@@ -37,6 +37,11 @@
       "color": "#FF6B6B",
       "androidMode": "default",
       "androidCollapsedTitle": "Quote Reminders"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "bf68d23d-2e75-47e6-8745-7bf4924d7273"
+      }
     }
   }
 }
