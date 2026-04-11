@@ -13,6 +13,8 @@ import { CategoryDetailScreen } from "./src/screens/CategoryDetailScreen";
 import { FavoritesScreen } from "./src/screens/FavoritesScreen";
 import { RemindersScreen } from "./src/screens/RemindersScreen";
 import { SettingsScreen } from "./src/screens/SettingsScreen";
+import { AdProvider } from "./src/contexts/AdConfigContext";
+import { AdBanner } from "./src/components/AdBanner";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RootSiblingParent } from "react-native-root-siblings";
 import {
@@ -162,23 +164,29 @@ export default function App() {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.bg }]}>
-      <RootSiblingParent>
-        <StatusBar style={theme === "dark" ? "light" : "dark"} />
+    <AdProvider>
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.bg }]}>
+        <RootSiblingParent>
+          <StatusBar style={theme === "dark" ? "light" : "dark"} />
 
-        <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
-          {renderScreen()}
-        </Animated.View>
+          <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
+            {renderScreen()}
+          </Animated.View>
 
-        {!categoryDetailScreen && (
-          <NavigationBar
-            currentScreen={currentScreen}
-            onNavigate={handleScreenChange}
-            colors={colors}
-          />
-        )}
-      </RootSiblingParent>
-    </SafeAreaView>
+          {currentScreen !== "settings" && !categoryDetailScreen && (
+            <AdBanner />
+          )}
+
+          {!categoryDetailScreen && (
+            <NavigationBar
+              currentScreen={currentScreen}
+              onNavigate={handleScreenChange}
+              colors={colors}
+            />
+          )}
+        </RootSiblingParent>
+      </SafeAreaView>
+    </AdProvider>
   );
 }
 

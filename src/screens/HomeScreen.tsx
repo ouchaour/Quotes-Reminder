@@ -22,6 +22,8 @@ import {
   useEntranceAnimation,
   usePressAnimation,
 } from "../theme/animations";
+import { useAdConfig } from "../contexts/AdConfigContext";
+import { AdBanner } from "../components/AdBanner";
 
 type Props = {
   currentQuote: Quote;
@@ -71,6 +73,7 @@ export const HomeScreen = ({
   const [showActionsModal, setShowActionsModal] = useState(false);
   const [showReminderSheet, setShowReminderSheet] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const { incrementActionCount } = useAdConfig();
 
   const headerAnim = useEntranceAnimation(0, 20);
   const heroAnim = useEntranceAnimation(150, 30);
@@ -99,6 +102,7 @@ export const HomeScreen = ({
     setRefreshing(true);
     await refreshCategories();
     await onRefresh();
+    incrementActionCount();
     setRefreshing(false);
   };
 
@@ -208,7 +212,10 @@ export const HomeScreen = ({
             <View style={styles.heroActions}>
               <TouchableOpacity
                 onPress={() => {
-                  if (currentQuote) onToggleFavorite(currentQuote);
+                  if (currentQuote) {
+                    onToggleFavorite(currentQuote);
+                    incrementActionCount();
+                  }
                 }}
                 style={[
                   styles.heroActionBtn,
@@ -264,6 +271,8 @@ export const HomeScreen = ({
             </View>
           </View>
         </Animated.View>
+
+        <AdBanner size="LARGE_BANNER" containerStyle={{ marginBottom: spacing["2xl"] }} />
 
         {/* Category Sections */}
         {CATEGORIES.map((category) => (

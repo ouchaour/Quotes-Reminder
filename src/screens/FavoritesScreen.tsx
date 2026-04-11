@@ -9,6 +9,8 @@ import { ColorPalette } from "../theme/colors";
 import { typography } from "../theme/typography";
 import { radius, spacing, screenPadding } from "../theme/spacing";
 import { useEntranceAnimation } from "../theme/animations";
+import { useAdConfig } from "../contexts/AdConfigContext";
+import { AdBanner } from "../components/AdBanner";
 
 type Props = {
   favorites: Quote[];
@@ -28,6 +30,7 @@ export const FavoritesScreen = ({
   const [selectedQuote, setSelectedQuote] = useState<Quote | null>(null);
   const [showActionsModal, setShowActionsModal] = useState(false);
   const [showReminderSheet, setShowReminderSheet] = useState(false);
+  const { incrementActionCount } = useAdConfig();
 
   const headerAnim = useEntranceAnimation(0, 20);
 
@@ -77,6 +80,8 @@ export const FavoritesScreen = ({
           </View>
         </Animated.View>
 
+        <AdBanner size="LARGE_BANNER" containerStyle={{ marginBottom: spacing["2xl"] }} />
+
         <View style={styles.quotesContainer}>
           {favorites.length === 0 ? (
             <View style={styles.emptyState}>
@@ -122,9 +127,12 @@ export const FavoritesScreen = ({
         quote={selectedQuote}
         isFavorite={selectedQuote ? isFavorite(selectedQuote) : false}
         onClose={() => setShowActionsModal(false)}
-        onToggleFavorite={() =>
-          selectedQuote && onToggleFavorite(selectedQuote)
-        }
+        onToggleFavorite={() => {
+          if (selectedQuote) {
+            onToggleFavorite(selectedQuote);
+            incrementActionCount();
+          }
+        }}
         onSetReminder={handleSetReminder}
         colors={colors}
       />

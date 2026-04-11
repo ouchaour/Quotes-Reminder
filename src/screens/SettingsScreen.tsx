@@ -1,36 +1,38 @@
+import React, { useRef } from "react";
 import {
-  ScrollView,
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-  Switch,
+  ScrollView,
   Alert,
+  Switch,
+  Linking,
   Animated,
 } from "react-native";
 import { Theme, QuoteCategory } from "../types";
-import { Ionicons } from "@expo/vector-icons";
-import { ColorPalette, getCategoryColor } from "../theme/colors";
-import { typography } from "../theme/typography";
-import { radius, spacing, shadows, screenPadding } from "../theme/spacing";
+import { Feather } from "@expo/vector-icons";
+import { ColorPalette } from "../theme/colors";
 import { useEntranceAnimation } from "../theme/animations";
 
-type Props = {
+interface SettingsScreenProps {
   theme: Theme;
   onThemeChange: (theme: Theme) => void;
   selectedCategory: QuoteCategory;
   onCategoryChange: (category: QuoteCategory) => void;
   onClearCache?: () => void;
   colors: ColorPalette;
+}
+
+const CATEGORY_ICONS: Record<string, keyof typeof Feather.glyphMap> = {
+  all: "grid",
+  motivation: "zap",
+  success: "award",
+  wisdom: "book-open",
+  inspiration: "star",
 };
 
-const CATEGORY_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
-  all: "grid-outline",
-  motivation: "flame-outline",
-  success: "trophy-outline",
-  wisdom: "bulb-outline",
-  inspiration: "star-outline",
-};
+const PRIVACY_URL = "https://private-gpt-offline-ai.netlify.app/privacy-policy"; // Replace with real URL
 
 export const SettingsScreen = ({
   theme,
@@ -39,7 +41,7 @@ export const SettingsScreen = ({
   onCategoryChange,
   onClearCache,
   colors,
-}: Props) => {
+}: SettingsScreenProps) => {
   const categories: QuoteCategory[] = [
     "all",
     "motivation",
@@ -72,10 +74,68 @@ export const SettingsScreen = ({
     );
   };
 
+  const SettingsRow = ({
+    icon,
+    iconColor,
+    label,
+    value,
+    onPress,
+    rightElement,
+    isDestructive,
+  }: {
+    icon: string;
+    iconColor?: string;
+    label: string;
+    value?: string;
+    onPress?: () => void;
+    rightElement?: React.ReactNode;
+    isDestructive?: boolean;
+  }) => (
+    <TouchableOpacity
+      style={styles.row}
+      onPress={onPress}
+      activeOpacity={onPress ? 0.7 : 1}
+      disabled={!onPress && !rightElement}
+    >
+      <View
+        style={[
+          styles.rowIconCircle,
+          {
+            backgroundColor: isDestructive
+              ? "rgba(239, 68, 68, 0.1)"
+              : colors.accentLight,
+          },
+        ]}
+      >
+        <Feather
+          name={icon as any}
+          size={17}
+          color={isDestructive ? "#ef4444" : iconColor || colors.accent}
+        />
+      </View>
+      <Text
+        style={[
+          styles.rowLabel,
+          { color: isDestructive ? "#ef4444" : colors.text },
+        ]}
+      >
+        {label}
+      </Text>
+      {rightElement ||
+        (value ? (
+          <Text style={[styles.rowValue, { color: colors.subtext }]}>
+            {value}
+          </Text>
+        ) : onPress ? (
+          <Feather name="chevron-right" size={16} color={colors.subtext} />
+        ) : null)}
+    </TouchableOpacity>
+  );
+
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: colors.bg }]}
-      contentContainerStyle={{ paddingBottom: spacing["6xl"] }}
+      contentContainerStyle={{ paddingBottom: 60 }}
       showsVerticalScrollIndicator={false}
     >
       {/* Header */}
@@ -89,14 +149,6 @@ export const SettingsScreen = ({
         ]}
       >
         <Text style={[styles.title, { color: colors.text }]}>Settings</Text>
-        <View
-          style={[
-            styles.headerBadge,
-            { backgroundColor: colors.accentLight },
-          ]}
-        >
-          <Ionicons name="settings" size={18} color={colors.accent} />
-        </View>
       </Animated.View>
 
       {/* Appearance */}
@@ -109,53 +161,29 @@ export const SettingsScreen = ({
           },
         ]}
       >
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>
+        <Text style={[styles.sectionTitle, { color: colors.subtext }]}>
           Appearance
         </Text>
         <View
           style={[
             styles.card,
-            {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
-              shadowColor: colors.shadow,
-            },
+            { backgroundColor: colors.card, borderColor: colors.border },
           ]}
         >
-          <View style={styles.settingRow}>
-            <View style={styles.settingLeft}>
-              <View
-                style={[
-                  styles.iconContainer,
-                  { backgroundColor: colors.accentLight },
-                ]}
-              >
-                <Ionicons
-                  name={theme === "dark" ? "moon" : "sunny"}
-                  size={18}
-                  color={colors.accent}
-                />
-              </View>
-              <View>
-                <Text style={[styles.settingTitle, { color: colors.text }]}>
-                  Dark Mode
-                </Text>
-                <Text
-                  style={[styles.settingSubtitle, { color: colors.subtext }]}
-                >
-                  {theme === "dark" ? "On" : "Off"}
-                </Text>
-              </View>
-            </View>
-            <Switch
-              value={theme === "dark"}
-              onValueChange={(value) =>
-                onThemeChange(value ? "dark" : "light")
-              }
-              trackColor={{ false: colors.border, true: colors.accent }}
-              thumbColor="#fff"
-            />
-          </View>
+          <SettingsRow
+            icon={theme === "dark" ? "moon" : "sun"}
+            label="Dark Mode"
+            rightElement={
+              <Switch
+                value={theme === "dark"}
+                onValueChange={(value) =>
+                  onThemeChange(value ? "dark" : "light")
+                }
+                trackColor={{ false: colors.border, true: colors.accent }}
+                thumbColor="#FFF"
+              />
+            }
+          />
         </View>
       </Animated.View>
 
@@ -169,76 +197,57 @@ export const SettingsScreen = ({
           },
         ]}
       >
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>
+        <Text style={[styles.sectionTitle, { color: colors.subtext }]}>
           Quote Category
         </Text>
-        <Text style={[styles.sectionSubtitle, { color: colors.subtext }]}>
-          Choose what type of daily quote you'd like to receive
-        </Text>
-
         <View
           style={[
             styles.card,
-            {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
-              shadowColor: colors.shadow,
-            },
+            { backgroundColor: colors.card, borderColor: colors.border },
           ]}
         >
           {categories.map((category, index) => {
             const isSelected = selectedCategory === category;
-            const catColor = getCategoryColor(category, colors);
-
             return (
               <View key={category}>
                 <TouchableOpacity
-                  style={styles.settingRow}
+                  style={styles.modelInfoRow}
                   onPress={() => onCategoryChange(category)}
-                  activeOpacity={0.6}
+                  activeOpacity={0.7}
                 >
-                  <View style={styles.settingLeft}>
-                    <View
-                      style={[
-                        styles.iconContainer,
-                        {
-                          backgroundColor: isSelected
-                            ? catColor
-                            : catColor + "18",
-                        },
-                      ]}
-                    >
-                      <Ionicons
-                        name={CATEGORY_ICONS[category] as any}
-                        size={18}
-                        color={isSelected ? "#fff" : catColor}
-                      />
-                    </View>
-                    <Text
-                      style={[styles.settingTitle, { color: colors.text }]}
-                    >
+                  <View
+                    style={[
+                      styles.rowIconCircle,
+                      {
+                        backgroundColor: isSelected
+                          ? colors.accentLight
+                          : colors.card,
+                      },
+                    ]}
+                  >
+                    <Feather
+                      name={CATEGORY_ICONS[category] as any}
+                      size={17}
+                      color={isSelected ? colors.accent : colors.subtext}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.rowLabel, { color: colors.text }]}>
                       {category.charAt(0).toUpperCase() + category.slice(1)}
                     </Text>
                   </View>
                   {isSelected && (
-                    <View
-                      style={[
-                        styles.checkCircle,
-                        { backgroundColor: colors.success + "18" },
-                      ]}
-                    >
-                      <Ionicons
-                        name="checkmark"
-                        size={16}
-                        color={colors.success}
-                      />
+                    <View style={styles.changeModelBtn}>
+                      <Text style={[styles.changeModelText, { color: colors.accent }]}>
+                        Active
+                      </Text>
                     </View>
                   )}
                 </TouchableOpacity>
                 {index < categories.length - 1 && (
                   <View
                     style={[
-                      styles.divider,
+                      styles.rowDivider,
                       { backgroundColor: colors.borderLight },
                     ]}
                   />
@@ -249,7 +258,7 @@ export const SettingsScreen = ({
         </View>
       </Animated.View>
 
-      {/* Data & Storage */}
+      {/* Privacy & Legal */}
       <Animated.View
         style={[
           styles.section,
@@ -259,51 +268,24 @@ export const SettingsScreen = ({
           },
         ]}
       >
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>
-          Data & Storage
+        <Text style={[styles.sectionTitle, { color: colors.subtext }]}>
+          Privacy & Legal
         </Text>
-
         <View
           style={[
             styles.card,
-            {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
-              shadowColor: colors.shadow,
-            },
+            { backgroundColor: colors.card, borderColor: colors.border },
           ]}
         >
-          <TouchableOpacity
-            style={styles.settingRow}
-            onPress={handleClearCache}
-            activeOpacity={0.6}
-          >
-            <View style={styles.settingLeft}>
-              <View
-                style={[
-                  styles.iconContainer,
-                  { backgroundColor: "rgba(239, 68, 68, 0.1)" },
-                ]}
-              >
-                <Ionicons name="refresh" size={18} color="#ef4444" />
-              </View>
-              <View>
-                <Text style={[styles.settingTitle, { color: "#ef4444" }]}>
-                  Clear Cache
-                </Text>
-                <Text
-                  style={[styles.settingSubtitle, { color: colors.subtext }]}
-                >
-                  Refresh quotes from server
-                </Text>
-              </View>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.subtext} />
-          </TouchableOpacity>
+          <SettingsRow
+            icon="shield"
+            label="Privacy Policy"
+            onPress={() => Linking.openURL(PRIVACY_URL)}
+          />
         </View>
       </Animated.View>
 
-      {/* About */}
+      {/* Data Management */}
       <Animated.View
         style={[
           styles.section,
@@ -313,53 +295,56 @@ export const SettingsScreen = ({
           },
         ]}
       >
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>
-          About
+        <Text style={[styles.sectionTitle, { color: colors.subtext }]}>
+          Data Management
         </Text>
-
         <View
           style={[
             styles.card,
-            {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
-              shadowColor: colors.shadow,
-            },
+            { backgroundColor: colors.card, borderColor: colors.border },
           ]}
         >
-          <View style={styles.settingRow}>
-            <View style={styles.settingLeft}>
-              <View
-                style={[
-                  styles.iconContainer,
-                  { backgroundColor: colors.accentLight },
-                ]}
-              >
-                <Ionicons
-                  name="information-circle"
-                  size={18}
-                  color={colors.accent}
-                />
-              </View>
-              <View>
-                <Text style={[styles.settingTitle, { color: colors.text }]}>
-                  App Version
-                </Text>
-                <Text
-                  style={[styles.settingSubtitle, { color: colors.subtext }]}
-                >
-                  2.0.0
-                </Text>
-              </View>
-            </View>
-          </View>
+          <SettingsRow
+            icon="refresh-cw"
+            label="Clear Quote Cache"
+            onPress={handleClearCache}
+            isDestructive
+          />
         </View>
       </Animated.View>
 
-      {/* Footer */}
-      <Text style={[styles.footer, { color: colors.subtext }]}>
-        Made with ❤️ for daily motivation
-      </Text>
+      {/* About */}
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: colors.subtext }]}>
+          About
+        </Text>
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: colors.card, borderColor: colors.border },
+          ]}
+        >
+          <View style={styles.aboutContainer}>
+            <View
+              style={[
+                styles.aboutIconCircle,
+                { backgroundColor: colors.accentLight },
+              ]}
+            >
+              <Feather name="book" size={22} color={colors.accent} />
+            </View>
+            <Text style={[styles.aboutText, { color: colors.subtext }]}>
+              Daily inspiration and wisdom delivered beautifully to your device.
+            </Text>
+            <Text style={[styles.versionText, { color: colors.subtext }]}>
+              Daily Wisdom v2.0.0
+            </Text>
+            <Text style={[styles.versionSubtext, { color: colors.subtext }]}>
+              Made beautifully
+            </Text>
+          </View>
+        </View>
+      </View>
     </ScrollView>
   );
 };
@@ -367,85 +352,108 @@ export const SettingsScreen = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: screenPadding.top,
+    paddingTop: 10,
   },
   header: {
-    paddingHorizontal: screenPadding.horizontal,
-    marginBottom: spacing["3xl"],
+    paddingHorizontal: 20,
+    marginBottom: 24,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
   title: {
-    ...typography.h1,
-  },
-  headerBadge: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.md,
-    alignItems: "center",
-    justifyContent: "center",
+    fontSize: 28,
+    fontWeight: "800",
   },
   section: {
-    paddingHorizontal: screenPadding.horizontal,
-    marginBottom: spacing["2xl"],
+    marginBottom: 24,
+    paddingHorizontal: 16,
   },
   sectionTitle: {
-    ...typography.h3,
-    marginBottom: spacing.xs,
-  },
-  sectionSubtitle: {
-    ...typography.bodySmall,
-    marginBottom: spacing.lg,
+    fontSize: 12,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 1.2,
+    marginBottom: 8,
+    marginLeft: 8,
   },
   card: {
-    borderRadius: radius.xl,
-    borderWidth: 1,
+    borderRadius: 16,
     overflow: "hidden",
-    marginTop: spacing.sm,
-    ...shadows.sm,
+    borderWidth: 1,
+    shadowColor: "rgba(0,0,0,0.05)",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 8,
+    elevation: 2,
   },
-  settingRow: {
+  row: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    padding: spacing.lg,
+    padding: 14,
   },
-  settingLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    flex: 1,
-    gap: spacing.md,
-  },
-  iconContainer: {
-    width: 38,
-    height: 38,
-    borderRadius: radius.md,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  settingTitle: {
-    ...typography.label,
-    marginBottom: 1,
-  },
-  settingSubtitle: {
-    ...typography.caption,
-  },
-  checkCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  divider: {
+  rowDivider: {
     height: 1,
-    marginLeft: 68,
+    marginLeft: 56,
   },
-  footer: {
-    ...typography.caption,
+  rowIconCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 12,
+  },
+  rowLabel: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: "500",
+  },
+  rowValue: {
+    fontSize: 15,
+  },
+  modelInfoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 14,
+  },
+  changeModelBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    backgroundColor: "transparent",
+  },
+  changeModelText: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  aboutContainer: {
+    alignItems: "center",
+    padding: 24,
+  },
+  aboutIconCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  aboutText: {
+    fontSize: 14,
+    lineHeight: 21,
     textAlign: "center",
-    marginTop: spacing.xl,
-    marginBottom: spacing["4xl"],
+    marginBottom: 12,
+  },
+  versionText: {
+    fontSize: 13,
+    fontWeight: "600",
+    marginBottom: 4,
+  },
+  versionSubtext: {
+    fontSize: 12,
+    opacity: 0.7,
   },
 });
