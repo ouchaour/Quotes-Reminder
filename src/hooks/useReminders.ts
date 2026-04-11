@@ -3,7 +3,7 @@ import { Alert, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import * as Device from "expo-device";
-import { Reminder, DAYS } from "../types";
+import { Reminder } from "../types";
 import { quotes } from "../data/quotes";
 
 Notifications.setNotificationHandler({
