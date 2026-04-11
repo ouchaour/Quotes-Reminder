@@ -10,7 +10,7 @@ import { typography } from "../theme/typography";
 import { radius, spacing, screenPadding } from "../theme/spacing";
 import { useEntranceAnimation } from "../theme/animations";
 import { useAdConfig } from "../contexts/AdConfigContext";
-import { AdBanner } from "../components/AdBanner";
+import { NativeAdCard } from "../components/AdBanner";
 
 type Props = {
   favorites: Quote[];
@@ -80,8 +80,6 @@ export const FavoritesScreen = ({
           </View>
         </Animated.View>
 
-        <AdBanner size="LARGE_BANNER" containerStyle={{ marginBottom: spacing["2xl"] }} />
-
         <View style={styles.quotesContainer}>
           {favorites.length === 0 ? (
             <View style={styles.emptyState}>
@@ -117,6 +115,7 @@ export const FavoritesScreen = ({
               />
             ))
           )}
+        <NativeAdCard colors={colors} isDark={colors.bg === '#1A1A1A'} />
         </View>
 
         <View style={styles.bottomPadding} />

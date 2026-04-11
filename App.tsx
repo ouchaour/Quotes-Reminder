@@ -13,7 +13,7 @@ import { CategoryDetailScreen } from "./src/screens/CategoryDetailScreen";
 import { FavoritesScreen } from "./src/screens/FavoritesScreen";
 import { RemindersScreen } from "./src/screens/RemindersScreen";
 import { SettingsScreen } from "./src/screens/SettingsScreen";
-import { AdProvider } from "./src/contexts/AdConfigContext";
+import { AdProvider, useAdConfig } from "./src/contexts/AdConfigContext";
 import { AdBanner } from "./src/components/AdBanner";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RootSiblingParent } from "react-native-root-siblings";
@@ -25,7 +25,7 @@ import {
   Inter_800ExtraBold,
 } from "@expo-google-fonts/inter";
 
-export default function App() {
+function MainLayout() {
   const [fontsLoaded, setFontsLoaded] = useState(false);
   const [currentScreen, setCurrentScreen] = useState<Screen>("home");
   const [categoryDetailScreen, setCategoryDetailScreen] =
@@ -46,6 +46,7 @@ export default function App() {
     useReminders(selectedCategory);
 
   const { favorites, toggleFavorite, isFavorite } = useFavorites();
+  const { incrementActionCount } = useAdConfig();
 
   // Screen transition animation
   const fadeAnim = useState(new Animated.Value(1))[0];
@@ -71,6 +72,8 @@ export default function App() {
   };
 
   const handleScreenChange = (screen: Screen) => {
+    incrementActionCount(); // Register interstitial action on navigation
+    
     // Fade out
     Animated.timing(fadeAnim, {
       toValue: 0,
@@ -87,6 +90,16 @@ export default function App() {
     });
   };
 
+  const handleNavigateToCategory = (category: QuoteCategory) => {
+    incrementActionCount(); // Register trigger when viewing a category
+    setCategoryDetailScreen(category);
+  };
+
+  const handleBackFromCategory = () => {
+    incrementActionCount(); // Register trigger when going back
+    setCategoryDetailScreen(null);
+  };
+
   if (!fontsLoaded) {
     return (
       <View style={[styles.loading, { backgroundColor: colors.bg }]}>
@@ -101,9 +114,12 @@ export default function App() {
         <CategoryDetailScreen
           category={categoryDetailScreen}
           quotes={getQuotesByCategory(categoryDetailScreen)}
-          onBack={() => setCategoryDetailScreen(null)}
+          onBack={handleBackFromCategory}
           isFavorite={isFavorite}
-          onToggleFavorite={toggleFavorite}
+          onToggleFavorite={(q) => {
+            toggleFavorite(q);
+            incrementActionCount();
+          }}
           onAddReminder={addReminder}
           colors={colors}
         />
@@ -118,7 +134,7 @@ export default function App() {
             onRefresh={refreshQuote}
             isFavorite={isFavorite}
             onToggleFavorite={toggleFavorite}
-            onNavigateToCategory={setCategoryDetailScreen}
+            onNavigateToCategory={handleNavigateToCategory}
             onAddReminder={addReminder}
             getQuotesByCategory={getQuotesByCategory}
             loading={loading}
@@ -155,7 +171,10 @@ export default function App() {
             theme={theme}
             onThemeChange={setTheme}
             selectedCategory={selectedCategory}
-            onCategoryChange={setCategory}
+            onCategoryChange={(c) => {
+              setCategory(c);
+              incrementActionCount();
+            }}
             onClearCache={clearCache}
             colors={colors}
           />
@@ -164,28 +183,34 @@ export default function App() {
   };
 
   return (
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.bg }]}>
+      <RootSiblingParent>
+        <StatusBar style={theme === "dark" ? "light" : "dark"} />
+
+        <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
+          {renderScreen()}
+        </Animated.View>
+
+        {currentScreen !== "settings" && !categoryDetailScreen && (
+          <AdBanner />
+        )}
+
+        {!categoryDetailScreen && (
+          <NavigationBar
+            currentScreen={currentScreen}
+            onNavigate={handleScreenChange}
+            colors={colors}
+          />
+        )}
+      </RootSiblingParent>
+    </SafeAreaView>
+  );
+}
+
+export default function App() {
+  return (
     <AdProvider>
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.bg }]}>
-        <RootSiblingParent>
-          <StatusBar style={theme === "dark" ? "light" : "dark"} />
-
-          <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
-            {renderScreen()}
-          </Animated.View>
-
-          {currentScreen !== "settings" && !categoryDetailScreen && (
-            <AdBanner />
-          )}
-
-          {!categoryDetailScreen && (
-            <NavigationBar
-              currentScreen={currentScreen}
-              onNavigate={handleScreenChange}
-              colors={colors}
-            />
-          )}
-        </RootSiblingParent>
-      </SafeAreaView>
+      <MainLayout />
     </AdProvider>
   );
 }
