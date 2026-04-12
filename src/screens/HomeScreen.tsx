@@ -8,7 +8,6 @@ import {
   RefreshControl,
   Animated,
 } from "react-native";
-import { useRef, useEffect } from "react";
 import { Quote, QuoteCategory } from "../types";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
@@ -23,7 +22,7 @@ import {
   usePressAnimation,
 } from "../theme/animations";
 import { useAdConfig } from "../contexts/AdConfigContext";
-import { AdBanner } from "../components/AdBanner";
+import { NativeAdCard } from "../components/AdBanner";
 
 type Props = {
   currentQuote: Quote;
@@ -43,11 +42,11 @@ const CATEGORIES: {
   label: string;
   icon: keyof typeof Ionicons.glyphMap;
 }[] = [
-  { key: "motivation", label: "Motivation", icon: "flame" },
-  { key: "success", label: "Success", icon: "trophy" },
-  { key: "wisdom", label: "Wisdom", icon: "school" },
-  { key: "inspiration", label: "Inspiration", icon: "sparkles" },
-];
+    { key: "motivation", label: "Motivation", icon: "flame" },
+    { key: "success", label: "Success", icon: "trophy" },
+    { key: "wisdom", label: "Wisdom", icon: "school" },
+    { key: "inspiration", label: "Inspiration", icon: "sparkles" },
+  ];
 
 const getGreeting = (): { text: string; emoji: string } => {
   const hour = new Date().getHours();
@@ -271,8 +270,7 @@ export const HomeScreen = ({
             </View>
           </View>
         </Animated.View>
-
-        <AdBanner size="LARGE_BANNER" containerStyle={{ marginBottom: spacing["2xl"] }} />
+        <NativeAdCard colors={colors} isDark={colors.bg === '#1A1A1A'} />
 
         {/* Category Sections */}
         {CATEGORIES.map((category) => (

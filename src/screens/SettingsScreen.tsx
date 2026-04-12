@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React from "react";
 import {
   View,
   Text,
@@ -32,7 +32,7 @@ const CATEGORY_ICONS: Record<string, keyof typeof Feather.glyphMap> = {
   inspiration: "star",
 };
 
-const PRIVACY_URL = "https://private-gpt-offline-ai.netlify.app/privacy-policy"; // Replace with real URL
+const PRIVACY_URL = "https://quotes-reminder.netlify.app/privacy-policy";
 
 export const SettingsScreen = ({
   theme,
@@ -338,9 +338,6 @@ export const SettingsScreen = ({
             </Text>
             <Text style={[styles.versionText, { color: colors.subtext }]}>
               Daily Wisdom v2.0.0
-            </Text>
-            <Text style={[styles.versionSubtext, { color: colors.subtext }]}>
-              Made beautifully
             </Text>
           </View>
         </View>

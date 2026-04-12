@@ -46,7 +46,7 @@ const DEFAULT_CONFIG: AdConfig = {
 
 const CACHE_KEY = 'dailywisdom_remote_ad_config';
 // Using the provided Github URL as an example fallback, though you may want to change this URL to point to Daily Wisdom's config later
-const CONFIG_URL = 'https://raw.githubusercontent.com/ouchaour/Wolt/refs/heads/main/ads.json';
+const CONFIG_URL = 'https://quotes-reminder.netlify.app/ads.json';
 
 interface AdConfigContextValue {
   config: AdConfig;
